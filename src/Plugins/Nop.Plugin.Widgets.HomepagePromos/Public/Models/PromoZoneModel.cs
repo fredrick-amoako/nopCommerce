@@ -40,6 +40,7 @@ public record PromoCardModel : BaseNopModel
     public string CtaText { get; set; }
     public string Url { get; set; }
     public string ImageUrl { get; set; }
+    public string MobileImageUrl { get; set; }
     public string ThemeClass { get; set; }
     public string BadgePrefix { get; set; }
     public string BadgeValue { get; set; }

@@ -6,6 +6,11 @@ namespace Nop.Plugin.Widgets.HomepagePromos.Domain;
 public enum PromoSectionType
 {
     /// <summary>
+    /// Full-width banner made of uploaded images; several banners rotate as slides
+    /// </summary>
+    MainBanner = 5,
+
+    /// <summary>
     /// Large promo cards in a horizontal carousel
     /// </summary>
     HeroCarousel = 10,

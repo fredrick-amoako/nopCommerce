@@ -15,11 +15,15 @@
 .ac-theme-light  { --promo-bg: #f4f4f5;             --promo-ink: var(--ac-ink, #2e2f32);   --promo-cta-bg: var(--ac-ink, #2e2f32);   --promo-cta-ink: #fff; }
 
 /* Home page sections stack with one consistent rhythm. */
+.home-page .page-body > section.ac-banner,
 .home-page .page-body > section.ac-hero,
 .home-page .page-body > section.ac-event,
 .home-page .page-body > section.ac-shelf,
 .home-page .page-body > section.ac-mosaic-section,
 .home-page .page-body > a.ac-promo--banner { margin: 0 0 32px; }
+/* The main banner usually opens the page; keep it off the category bar.
+   Vertical margins collapse, so mid-page it still gets the usual 32px. */
+.home-page .page-body > section.ac-banner { margin-top: 16px; }
 
 /* ---------- Generic promo card ---------- */
 .ac-promo {
@@ -132,6 +136,66 @@
 .ac-scroller__btn--prev { left: -12px; }
 .ac-scroller__btn--next { right: -12px; }
 @media (hover: none) { .ac-scroller__btn { display: none !important; } }
+
+/* ---------- Main banner (uploaded images) ----------
+   Same card language as the hero carousel: 16px corners, white round arrows,
+   brand-coloured active dot. Every slide has one fixed shape (16:5, the
+   recommended 1600 x 500 upload) so any image fills it the same way. */
+.ac-banner { position: relative; }
+.ac-banner .ac-scroller__track { grid-auto-columns: 100%; gap: 0; padding: 0; border-radius: 16px; }
+.ac-banner__slide {
+  position: relative;
+  aspect-ratio: 16 / 5;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ac-blue-tint, #e9f1fe);
+}
+.ac-banner__link,
+.ac-banner picture { display: block; width: 100%; height: 100%; }
+.ac-banner__link:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: -3px; border-radius: 16px; }
+.ac-banner__img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
+.ac-banner .ac-scroller__btn--prev { left: 16px; }
+.ac-banner .ac-scroller__btn--next { right: 16px; }
+
+/* Dots and pause sit on a small white pill over the bottom edge. */
+.ac-banner__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 1000px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: var(--ac-shadow-btn, 0 1px 2px 1px rgba(0, 0, 0, 0.15));
+  transform: translateX(-50%);
+}
+.ac-banner__dots { display: flex; align-items: center; gap: 6px; }
+.ac-banner__dot,
+.ac-banner__toggle { display: grid; place-items: center; padding: 0; border: 0; cursor: pointer; }
+.ac-banner__dot { width: 8px; height: 8px; border-radius: 4px; background: var(--ac-line-strong, #babbbe); transition: width .2s, background-color .2s; }
+.ac-banner__dot:hover { background: var(--ac-mute, #74767c); }
+.ac-banner__dot[aria-current="true"] { width: 20px; background: var(--ac-blue, #0053e2); }
+.ac-banner__toggle { width: 24px; height: 24px; border-radius: 50%; background: transparent; color: var(--ac-ink, #2e2f32); }
+.ac-banner__toggle:hover { background: var(--ac-bg-soft, #f2f8fd); }
+.ac-banner__icon-play,
+.ac-banner.is-paused .ac-banner__icon-pause { display: none; }
+.ac-banner.is-paused .ac-banner__icon-play { display: block; }
+.ac-banner__dot:focus-visible,
+.ac-banner__toggle:focus-visible { outline: 2px solid var(--ac-blue, #0053e2); outline-offset: 2px; }
+
+@media (max-width: 767px) {
+  .ac-banner--mobile-art .ac-banner__slide { aspect-ratio: 4 / 3; }
+  .ac-banner .ac-scroller__track,
+  .ac-banner__slide,
+  .ac-banner__link { border-radius: 12px; }
+  /* the banner is short on phones, so the controls move below it rather than cover the picture */
+  .ac-banner__controls { position: static; width: fit-content; margin: 8px auto 0; padding: 0; background: none; box-shadow: none; transform: none; }
+}
+@media (hover: none) { .ac-banner .ac-scroller__btn { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ac-banner__dot { transition: none; } }
 
 /* ---------- Hero carousel ---------- */
 .ac-hero .ac-scroller__track { grid-auto-columns: calc((100% - 16px) / 2.15); }

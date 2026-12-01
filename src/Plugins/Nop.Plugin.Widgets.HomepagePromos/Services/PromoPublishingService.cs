@@ -100,6 +100,7 @@ public class PromoPublishingService
                     Url = item.Url,
                     CategoryId = item.CategoryId,
                     PictureId = item.PictureId,
+                    MobilePictureId = item.MobilePictureId,
                     Theme = item.Theme,
                     BadgePrefix = item.BadgePrefix,
                     BadgeValue = item.BadgeValue,

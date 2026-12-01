@@ -29,6 +29,11 @@ public record PromoSectionSearchModel : BaseSearchModel
     public bool CanPublish { get; set; }
     public string PreviewUrl { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether any draft section exists (no sections shows the "add samples" offer)
+    /// </summary>
+    public bool HasSections { get; set; }
+
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Publish.Note")]
     public string PublishNote { get; set; }
 
@@ -108,7 +113,7 @@ public record PromoSectionModel : BaseNopEntityModel, IStoreMappingSupportedMode
     /// Gets a value indicating whether a section type holds cards rather than products
     /// </summary>
     public static bool TypeUsesItems(PromoSectionType type) =>
-        type is PromoSectionType.HeroCarousel or PromoSectionType.EventBanner
+        type is PromoSectionType.MainBanner or PromoSectionType.HeroCarousel or PromoSectionType.EventBanner
             or PromoSectionType.PromoMosaic or PromoSectionType.AdBanner;
 }
 
@@ -149,6 +154,10 @@ public record PromoItemModel : BaseNopEntityModel
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.PictureId")]
     [UIHint("Picture")]
     public int PictureId { get; set; }
+
+    [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.MobilePictureId")]
+    [UIHint("Picture")]
+    public int MobilePictureId { get; set; }
 
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.PictureId")]
     public string PictureThumbnailUrl { get; set; }

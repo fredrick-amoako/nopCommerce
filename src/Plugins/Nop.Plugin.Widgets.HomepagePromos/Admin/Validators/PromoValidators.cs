@@ -34,9 +34,7 @@ public class PromoItemValidator : BaseNopValidator<PromoItemModel>
         RuleFor(x => x.Title).NotEmpty()
             .WithMessageAwait(localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Item.Fields.Title.Required"));
 
-        RuleFor(x => x.Url).NotEmpty()
-            .When(x => x.CategoryId == 0)
-            .WithMessageAwait(localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Item.Fields.Url.Required"));
+        //rules that depend on the section type are checked in the controller, which knows the real section
 
         SetDatabaseValidationRules<PromoItem>();
     }

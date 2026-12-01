@@ -10,7 +10,7 @@ using Nop.Web.Framework.Infrastructure;
 namespace Nop.Plugin.Widgets.HomepagePromos.Services;
 
 /// <summary>
-/// Installs locales, settings and a starter promo layout
+/// Installs locales and settings, and adds the optional sample promotions
 /// </summary>
 public class PromoInstallationService
 {
@@ -20,8 +20,6 @@ public class PromoInstallationService
     private readonly ILocalizationService _localizationService;
     private readonly IRepository<PermissionRecord> _permissionRepository;
     private readonly ISettingService _settingService;
-    private readonly IWorkContext _workContext;
-    private readonly PromoPublishingService _publishingService;
     private readonly PromoService _promoService;
 
     #endregion
@@ -32,31 +30,29 @@ public class PromoInstallationService
         ILocalizationService localizationService,
         IRepository<PermissionRecord> permissionRepository,
         ISettingService settingService,
-        IWorkContext workContext,
-        PromoPublishingService publishingService,
         PromoService promoService)
     {
         _categoryService = categoryService;
         _localizationService = localizationService;
         _permissionRepository = permissionRepository;
         _settingService = settingService;
-        _workContext = workContext;
-        _publishingService = publishingService;
         _promoService = promoService;
     }
 
     #endregion
 
-    #region Utilities
+    #region Methods
 
     /// <summary>
-    /// Adds a starter layout so the home page has promotions straight after install.
+    /// Adds sample promotions to the draft (staff choose this on the empty promotions page).
+    /// Nothing reaches customers until the draft is published.
     /// Cards are linked to categories by name and skipped when the category doesn't exist.
     /// </summary>
-    private async Task InstallStarterLayoutAsync()
+    /// <returns>False when sections already exist and nothing was added</returns>
+    public async Task<bool> InstallSampleLayoutAsync()
     {
-        if ((await _promoService.GetSectionsAsync()).Count > 0)
-            return;
+        if ((await _promoService.GetSectionsAsync(pageSize: 1)).TotalCount > 0)
+            return false;
 
         var categories = await _categoryService.GetAllCategoriesAsync(showHidden: true);
         int Cat(string name) => categories.FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Id ?? 0;
@@ -109,31 +105,24 @@ public class PromoInstallationService
 
         await AddAsync(new PromoSection { Name = "Phones shelf", SectionType = PromoSectionType.CategoryShelf, WidgetZone = middle, DisplayOrder = 50, Title = "Phones & accessories", Subtitle = "The latest devices, ready to ship.", CategoryId = Cat("Cell phones"), MaxProducts = 10 });
 
-        //plugins queued in plugins.json install at startup, outside a request, so there may be no current customer
-        Nop.Core.Domain.Customers.Customer installer = null;
-        try
-        {
-            installer = await _workContext.GetCurrentCustomerAsync();
-        }
-        catch (Exception)
-        {
-            //publish without an author
-        }
-
-        await _publishingService.PublishDraftAsync(installer, "Starter layout added at install");
+        return true;
     }
 
-    #endregion
-
-    #region Methods
-
     /// <summary>
-    /// Adds the data the plugin needs to work
+    /// Adds the data the plugin needs to work. No promotions are added, so the stock home page
+    /// stays as it is until staff add or publish some.
     /// </summary>
     public async Task InstallRequiredDataAsync()
     {
         await _settingService.SaveSettingAsync(new HomepagePromosSettings { HideDefaultSlider = true });
+        await InstallLocalesAsync();
+    }
 
+    /// <summary>
+    /// Adds or updates the plugin's text resources (also run when the plugin is updated)
+    /// </summary>
+    public async Task InstallLocalesAsync()
+    {
         await _localizationService.AddOrUpdateLocaleResourceAsync(new Dictionary<string, string>
         {
             ["Plugins.Widgets.HomepagePromos"] = "Homepage promotions",
@@ -232,7 +221,7 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.History.Republish.Confirm"] = "Make this version live again? The draft is not changed.",
             ["Plugins.Widgets.HomepagePromos.History.Republished"] = "Version {0} is live again (saved as version {1}).",
             ["Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider"] = "Hide the stock image slider",
-            ["Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider.Hint"] = "Hide the stock home page image slider while a hero carousel is showing, so the page doesn't have two banners at the top.",
+            ["Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider.Hint"] = "Hide the stock home page image slider while a main banner or hero carousel is showing, so the page doesn't have two banners at the top. With neither published, the stock slider shows as usual.",
             ["Plugins.Widgets.HomepagePromos.Configuration.ManageLink"] = "Manage promotions",
             ["Plugins.Widgets.HomepagePromos.PreviewRibbon"] = "Draft preview. Customers see the published version.",
             ["Plugins.Widgets.HomepagePromos.ViewAll"] = "View all",
@@ -259,10 +248,25 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.Theme.light"] = "Light grey",
             ["Security.Permission.HomepagePromos.View"] = "Admin area. Homepage promotions. View",
             ["Security.Permission.HomepagePromos.Manage"] = "Admin area. Homepage promotions. Create, edit, delete",
-            ["Security.Permission.HomepagePromos.Publish"] = "Admin area. Homepage promotions. Publish"
+            ["Security.Permission.HomepagePromos.Publish"] = "Admin area. Homepage promotions. Publish",
+            ["Plugins.Widgets.HomepagePromos.SectionType.MainBanner"] = "Main banner (uploaded images)",
+            ["Plugins.Widgets.HomepagePromos.Section.Items.MainBannerHint"] = "Each card is one banner image. Add more than one and they rotate as slides.",
+            ["Plugins.Widgets.HomepagePromos.Item.MainBannerHint"] = "Upload a finished banner image. Put any text you want customers to read into the image itself.",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.Title.MainBannerHint"] = "Describe the banner, e.g. \"Summer sale, up to 40% off\". Screen readers and search engines use this; it isn't shown on the page.",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.PictureId.MainBannerHint"] = "Use 1600 x 500 pixels. The banner is always this wide 16:5 shape, so other sizes are trimmed to fit (from the centre).",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.PictureId.Required"] = "Upload a banner image.",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.MobilePictureId"] = "Phone picture",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.MobilePictureId.Hint"] = "Optional; use 800 x 600 pixels. Used only when every slide in the banner has one: phones then show these taller 4:3 pictures. Otherwise phones show the main pictures.",
+            ["Plugins.Widgets.HomepagePromos.Banner.Label"] = "Main banner",
+            ["Plugins.Widgets.HomepagePromos.Banner.GoTo"] = "Show banner {0}",
+            ["Plugins.Widgets.HomepagePromos.Banner.Pause"] = "Pause slideshow",
+            ["Plugins.Widgets.HomepagePromos.Banner.Play"] = "Play slideshow",
+            ["Plugins.Widgets.HomepagePromos.Samples.Title"] = "Start with sample promotions?",
+            ["Plugins.Widgets.HomepagePromos.Samples.Text"] = "Add a ready-made set of promotions (hero carousel, sale banner, deal and category shelves, promo tiles) to the draft. You can edit or delete any of them, and customers see nothing until you publish.",
+            ["Plugins.Widgets.HomepagePromos.Samples.Add"] = "Add sample promotions",
+            ["Plugins.Widgets.HomepagePromos.Samples.Added"] = "Sample promotions have been added to the draft. Preview them, then publish when ready.",
+            ["Plugins.Widgets.HomepagePromos.Samples.OrStart"] = "Or start from scratch with \"Add section\"."
         });
-
-        await InstallStarterLayoutAsync();
     }
 
     /// <summary>

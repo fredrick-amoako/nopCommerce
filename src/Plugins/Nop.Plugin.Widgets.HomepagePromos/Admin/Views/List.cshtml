@@ -76,6 +76,26 @@
                 </div>
             </div>
 
+            @* Nothing set up yet: offer the sample promotions instead of installing them unasked *@
+            @if (!Model.HasSections && Model.CanManage)
+            {
+                <div class="card card-default">
+                    <div class="card-body promo-samples">
+                        <div>
+                            <h2 class="promo-samples__title">@T("Plugins.Widgets.HomepagePromos.Samples.Title")</h2>
+                            <p class="promo-samples__text">@T("Plugins.Widgets.HomepagePromos.Samples.Text")</p>
+                            <p class="promo-samples__text text-muted">@T("Plugins.Widgets.HomepagePromos.Samples.OrStart")</p>
+                        </div>
+                        <form asp-action="AddSamples" method="post">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                                @T("Plugins.Widgets.HomepagePromos.Samples.Add")
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+
             @* Draft sections, in home page order *@
             <div class="card card-default">
                 <div class="card-body">
@@ -167,4 +187,8 @@
     .promo-status--ok .promo-status__draft i { color: #28a745; }
     .promo-status__publish { display: flex; gap: 8px; min-width: min(100%, 460px); }
     .promo-status__publish input { flex: 1 1 auto; }
+    .promo-samples { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .promo-samples > div { flex: 1 1 420px; }
+    .promo-samples__title { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+    .promo-samples__text { margin: 0 0 4px; max-width: 70ch; }
 </style>

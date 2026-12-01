@@ -52,6 +52,9 @@ public record PromoLayout
         public string Url { get; init; }
         public int CategoryId { get; init; }
         public int PictureId { get; init; }
+        //omitted when unset so layouts published before this field existed still compare equal to the draft
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public int MobilePictureId { get; init; }
         public string Theme { get; init; }
         public string BadgePrefix { get; init; }
         public string BadgeValue { get; init; }

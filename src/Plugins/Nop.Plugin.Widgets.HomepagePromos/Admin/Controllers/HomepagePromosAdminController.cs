@@ -36,6 +36,7 @@ public class HomepagePromosAdminController : BasePluginController
     private readonly IStoreMappingService _storeMappingService;
     private readonly IWorkContext _workContext;
     private readonly PromoAdminModelFactory _modelFactory;
+    private readonly PromoInstallationService _installationService;
     private readonly PromoPublishingService _publishingService;
     private readonly PromoService _promoService;
 
@@ -50,6 +51,7 @@ public class HomepagePromosAdminController : BasePluginController
         IStoreMappingService storeMappingService,
         IWorkContext workContext,
         PromoAdminModelFactory modelFactory,
+        PromoInstallationService installationService,
         PromoPublishingService publishingService,
         PromoService promoService)
     {
@@ -60,6 +62,7 @@ public class HomepagePromosAdminController : BasePluginController
         _storeMappingService = storeMappingService;
         _workContext = workContext;
         _modelFactory = modelFactory;
+        _installationService = installationService;
         _publishingService = publishingService;
         _promoService = promoService;
     }
@@ -84,6 +87,28 @@ public class HomepagePromosAdminController : BasePluginController
         if (section.SectionType != PromoSectionType.CategoryShelf)
             section.CategoryId = 0;
         return section;
+    }
+
+    /// <summary>
+    /// Checks the rules that depend on the section type
+    /// </summary>
+    private async Task ValidateItemAsync(PromoItemModel model, PromoSection section)
+    {
+        if (section.SectionType == PromoSectionType.MainBanner)
+        {
+            //the banner image is the whole point; a link is optional
+            if (model.PictureId == 0)
+                ModelState.AddModelError(nameof(model.PictureId), await _localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Item.Fields.PictureId.Required"));
+        }
+        else if (model.CategoryId == 0 && string.IsNullOrWhiteSpace(model.Url))
+            ModelState.AddModelError(nameof(model.Url), await _localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Item.Fields.Url.Required"));
+    }
+
+    private static PromoItem NormalizeItem(PromoItem item, PromoSection section)
+    {
+        if (section.SectionType != PromoSectionType.MainBanner)
+            item.MobilePictureId = 0;
+        return NormalizeItem(item);
     }
 
     private static PromoItem NormalizeItem(PromoItem item)
@@ -244,9 +269,10 @@ public class HomepagePromosAdminController : BasePluginController
         if (section == null)
             return RedirectToAction("List");
 
+        await ValidateItemAsync(model, section);
         if (ModelState.IsValid)
         {
-            var item = NormalizeItem(model.ToEntity<PromoItem>());
+            var item = NormalizeItem(model.ToEntity<PromoItem>(), section);
             item.SectionId = section.Id;
             await _promoService.InsertItemAsync(item);
 
@@ -278,9 +304,10 @@ public class HomepagePromosAdminController : BasePluginController
         if (section == null)
             return RedirectToAction("List");
 
+        await ValidateItemAsync(model, section);
         if (ModelState.IsValid)
         {
-            item = NormalizeItem(model.ToEntity(item));
+            item = NormalizeItem(model.ToEntity(item), section);
             item.SectionId = section.Id;
             await _promoService.UpdateItemAsync(item);
 
@@ -300,6 +327,21 @@ public class HomepagePromosAdminController : BasePluginController
 
         await _promoService.DeleteItemAsync(item);
         return new NullJsonResult();
+    }
+
+    #endregion
+
+    #region Samples
+
+    [HttpPost]
+    [CheckPermission(HomepagePromosDefaults.Permissions.MANAGE)]
+    public async Task<IActionResult> AddSamples()
+    {
+        //only offered while there are no sections, so it never mixes with real promotions
+        if (await _installationService.InstallSampleLayoutAsync())
+            _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Samples.Added"));
+
+        return RedirectToAction("List");
     }
 
     #endregion

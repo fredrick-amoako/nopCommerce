@@ -19,6 +19,9 @@
 {
     switch (block.SectionType)
     {
+        case PromoSectionType.MainBanner:
+            @await Html.PartialAsync(views + "_MainBanner.cshtml", block)
+            break;
         case PromoSectionType.HeroCarousel:
             @await Html.PartialAsync(views + "_Hero.cshtml", block)
             break;

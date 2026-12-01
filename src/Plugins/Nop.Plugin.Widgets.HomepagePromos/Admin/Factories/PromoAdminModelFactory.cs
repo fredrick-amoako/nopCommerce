@@ -119,6 +119,7 @@ public class PromoAdminModelFactory
         }
 
         searchModel.HasUnpublishedChanges = await _publishingService.HasUnpublishedChangesAsync();
+        searchModel.HasSections = (await _promoService.GetSectionsAsync(pageSize: 1)).TotalCount > 0;
         searchModel.CanManage = await _permissionService.AuthorizeAsync(HomepagePromosDefaults.Permissions.MANAGE);
         searchModel.CanPublish = await _permissionService.AuthorizeAsync(HomepagePromosDefaults.Permissions.PUBLISH);
         searchModel.PreviewUrl = $"{_webHelper.GetStoreLocation()}?{HomepagePromosDefaults.PreviewQueryParameter}=draft";

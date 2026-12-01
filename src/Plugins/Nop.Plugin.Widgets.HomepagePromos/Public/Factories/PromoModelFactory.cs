@@ -156,6 +156,31 @@ public class PromoModelFactory
         };
     }
 
+    /// <summary>
+    /// Prepares one main banner slide. The image is required; the link is optional.
+    /// </summary>
+    private async Task<PromoCardModel> PrepareBannerSlideAsync(PromoLayout.Item item)
+    {
+        //full size: banners are designed at their final width
+        var imageUrl = item.PictureId > 0 ? await _pictureService.GetPictureUrlAsync(item.PictureId, 0, showDefaultPicture: false) : null;
+        if (string.IsNullOrEmpty(imageUrl))
+            return null;
+
+        var mobileUrl = item.MobilePictureId > 0 ? await _pictureService.GetPictureUrlAsync(item.MobilePictureId, 0, showDefaultPicture: false) : null;
+
+        //a hidden category simply leaves the banner unlinked
+        var category = await GetVisibleCategoryAsync(item.CategoryId);
+        var url = SafeUrl(item.Url) ?? (category != null ? await CategoryUrlAsync(category) : null);
+
+        return new PromoCardModel
+        {
+            Title = item.Title,
+            Url = url,
+            ImageUrl = imageUrl,
+            MobileImageUrl = string.IsNullOrEmpty(mobileUrl) ? null : mobileUrl
+        };
+    }
+
     private async Task<PromoBlockModel> PrepareBlockAsync(PromoLayout.Section section, int storeId)
     {
         var block = new PromoBlockModel
@@ -190,6 +215,14 @@ public class PromoModelFactory
                     : block.Title;
                 block.ViewAllUrl = await CategoryUrlAsync(category);
                 return block.Products.Any() ? block : null;
+
+            case PromoSectionType.MainBanner:
+                foreach (var item in section.Items)
+                {
+                    if (await PrepareBannerSlideAsync(item) is PromoCardModel slide)
+                        block.Cards.Add(slide);
+                }
+                return block.Cards.Any() ? block : null;
 
             default:
                 var size = section.SectionType == PromoSectionType.HeroCarousel ? 600 : 400;
@@ -231,8 +264,9 @@ public class PromoModelFactory
                 model.Blocks.Add(block);
         }
 
+        //with no main banner or hero showing, the stock slider stays so the top of the page isn't empty
         model.HideDefaultSlider = _settings.HideDefaultSlider
-            && model.Blocks.Any(b => b.SectionType == PromoSectionType.HeroCarousel);
+            && model.Blocks.Any(b => b.SectionType is PromoSectionType.MainBanner or PromoSectionType.HeroCarousel);
 
         return model;
     }

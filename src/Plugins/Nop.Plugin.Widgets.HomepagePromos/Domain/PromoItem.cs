@@ -48,6 +48,11 @@ public class PromoItem : BaseEntity
     public int PictureId { get; set; }
 
     /// <summary>
+    /// Gets or sets the picture shown on phones instead of <see cref="PictureId"/> (main banners only)
+    /// </summary>
+    public int MobilePictureId { get; set; }
+
+    /// <summary>
     /// Gets or sets the colour theme
     /// </summary>
     public string Theme { get; set; }

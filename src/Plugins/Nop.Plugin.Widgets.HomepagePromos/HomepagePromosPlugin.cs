@@ -61,6 +61,15 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
     }
 
     /// <summary>
+    /// Update the plugin (schema changes run as migrations before this)
+    /// </summary>
+    public override async Task UpdateAsync(string currentVersion, string targetVersion)
+    {
+        await _installationService.InstallLocalesAsync();
+        await base.UpdateAsync(currentVersion, targetVersion);
+    }
+
+    /// <summary>
     /// Uninstall the plugin
     /// </summary>
     public override async Task UninstallAsync()
