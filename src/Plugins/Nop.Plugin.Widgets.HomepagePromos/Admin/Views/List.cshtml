@@ -1,0 +1,170 @@
+@model PromoSectionSearchModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = T("Plugins.Widgets.HomepagePromos").Text;
+    NopHtml.SetActiveMenuItemSystemName(HomepagePromosDefaults.MenuSystemName);
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">@T("Plugins.Widgets.HomepagePromos")</h1>
+    <div class="float-right">
+        <a href="@Model.PreviewUrl" target="_blank" rel="noopener" class="btn btn-default">
+            <i class="far fa-eye"></i>
+            @T("Plugins.Widgets.HomepagePromos.Preview")
+        </a>
+        @if (Model.CanManage)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-square-plus"></i>
+                @T("Plugins.Widgets.HomepagePromos.AddSection")
+            </a>
+        }
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="cards-group">
+
+            @* Publish status: what's live, whether the draft differs, and the publish action *@
+            <div class="card card-default">
+                <div class="card-body">
+                    <div class="promo-status @(Model.HasUnpublishedChanges ? "promo-status--pending" : "promo-status--ok")">
+                        <div class="promo-status__text">
+                            <p class="promo-status__live">
+                                @if (Model.HasPublication)
+                                {
+                                    @T("Plugins.Widgets.HomepagePromos.Status.Live", Model.LiveVersion, Model.LivePublishedOn?.ToString("g"), Model.LivePublishedBy)
+                                }
+                                else
+                                {
+                                    @T("Plugins.Widgets.HomepagePromos.Status.NeverPublished")
+                                }
+                            </p>
+                            <p class="promo-status__draft">
+                                @if (Model.HasUnpublishedChanges)
+                                {
+                                    <i class="fas fa-circle-exclamation"></i>
+                                    @T("Plugins.Widgets.HomepagePromos.Status.Unpublished")
+                                }
+                                else
+                                {
+                                    <i class="fas fa-circle-check"></i>
+                                    @T("Plugins.Widgets.HomepagePromos.Status.UpToDate")
+                                }
+                            </p>
+                        </div>
+                        @if (Model.CanPublish && Model.HasUnpublishedChanges)
+                        {
+                            <form asp-action="Publish" method="post" class="promo-status__publish" id="promo-publish-form">
+                                <input asp-for="PublishNote" class="form-control" placeholder="@T("Plugins.Widgets.HomepagePromos.Publish.Note")" maxlength="400" />
+                                <button type="submit" class="btn btn-success" id="promo-publish-button">
+                                    <i class="fas fa-rocket"></i>
+                                    @T("Plugins.Widgets.HomepagePromos.Publish")
+                                </button>
+                            </form>
+                            <script>
+                                $(function () {
+                                    $('#promo-publish-form').on('submit', function () {
+                                        return confirm('@JavaScriptEncoder.Default.Encode(T("Plugins.Widgets.HomepagePromos.Publish.Confirm").Text)');
+                                    });
+                                });
+                            </script>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @* Draft sections, in home page order *@
+            <div class="card card-default">
+                <div class="card-body">
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "promo-sections-grid",
+                        UrlRead = new DataUrl("List", "HomepagePromosAdmin", null),
+                        Length = Model.PageSize,
+                        LengthMenu = Model.AvailablePageSizes,
+                        Ordering = false,
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new ColumnProperty(nameof(PromoSectionModel.Name)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.Name").Text },
+                            new ColumnProperty(nameof(PromoSectionModel.SectionTypeName)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.SectionType").Text },
+                            new ColumnProperty(nameof(PromoSectionModel.WidgetZoneName)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.WidgetZone").Text },
+                            new ColumnProperty(nameof(PromoSectionModel.DisplayOrder)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.DisplayOrder").Text, Width = "80", ClassName = NopColumnClassDefaults.CenterAll },
+                            new ColumnProperty(nameof(PromoSectionModel.ItemCount)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.ItemCount").Text, Width = "80", ClassName = NopColumnClassDefaults.CenterAll, Render = new RenderCustom("renderPromoItemCount") },
+                            new ColumnProperty(nameof(PromoSectionModel.Schedule)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.Schedule").Text },
+                            new ColumnProperty(nameof(PromoSectionModel.Published)) { Title = T("Plugins.Widgets.HomepagePromos.Section.Fields.Published").Text, Width = "80", ClassName = NopColumnClassDefaults.CenterAll, Render = new RenderBoolean() },
+                            new ColumnProperty(nameof(PromoSectionModel.Id)) { Title = T("Admin.Common.Edit").Text, Width = "100", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonEdit(new DataUrl("~/Admin/HomepagePromosAdmin/Edit")) }
+                        }
+                    })
+                    <script>
+                        function renderPromoItemCount(data, type, row) {
+                            return row.UsesItems ? data : '—';
+                        }
+                    </script>
+                </div>
+            </div>
+
+            @* Publish history with rollback *@
+            <div class="card card-default">
+                <div class="card-header">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    @T("Plugins.Widgets.HomepagePromos.History")
+                </div>
+                <div class="card-body">
+                    @await Html.PartialAsync("Table", new DataTablesModel
+                    {
+                        Name = "promo-publications-grid",
+                        UrlRead = new DataUrl("Publications", "HomepagePromosAdmin", null),
+                        Length = Model.PublicationSearchModel.PageSize,
+                        LengthMenu = Model.PublicationSearchModel.AvailablePageSizes,
+                        Ordering = false,
+                        ColumnCollection = new List<ColumnProperty>
+                        {
+                            new ColumnProperty(nameof(PromoPublicationModel.Version)) { Title = T("Plugins.Widgets.HomepagePromos.History.Version").Text, Width = "100", Render = new RenderCustom("renderPromoVersion") },
+                            new ColumnProperty(nameof(PromoPublicationModel.PublishedOn)) { Title = T("Plugins.Widgets.HomepagePromos.History.PublishedOn").Text, Width = "180", Render = new RenderDate() },
+                            new ColumnProperty(nameof(PromoPublicationModel.PublishedBy)) { Title = T("Plugins.Widgets.HomepagePromos.History.PublishedBy").Text },
+                            new ColumnProperty(nameof(PromoPublicationModel.Note)) { Title = T("Plugins.Widgets.HomepagePromos.History.Note").Text },
+                            new ColumnProperty(nameof(PromoPublicationModel.SectionCount)) { Title = T("Plugins.Widgets.HomepagePromos.History.Sections").Text, Width = "80", ClassName = NopColumnClassDefaults.CenterAll },
+                            new ColumnProperty(nameof(PromoPublicationModel.Id)) { Title = T("Plugins.Widgets.HomepagePromos.History.Republish").Text, Width = "160", ClassName = NopColumnClassDefaults.Button, Render = new RenderCustom("renderPromoRepublish") }
+                        }
+                    })
+                    <form asp-action="Republish" method="post" id="promo-republish-form">
+                        <input type="hidden" name="id" id="promo-republish-id" />
+                    </form>
+                    <script>
+                        var promoCanPublish = @(Model.CanPublish ? "true" : "false");
+
+                        function renderPromoVersion(data, type, row) {
+                            return 'v' + data + (row.IsLive ? ' <span class="badge bg-success">Live</span>' : '');
+                        }
+
+                        function renderPromoRepublish(data, type, row) {
+                            if (row.IsLive || !promoCanPublish) return '';
+                            return '<button type="button" class="btn btn-default" onclick="promoRepublish(' + data + ')"><i class="fas fa-rotate-left"></i> @T("Plugins.Widgets.HomepagePromos.History.Republish").Text</button>';
+                        }
+
+                        function promoRepublish(id) {
+                            if (!confirm('@JavaScriptEncoder.Default.Encode(T("Plugins.Widgets.HomepagePromos.History.Republish.Confirm").Text)')) return;
+                            $('#promo-republish-id').val(id);
+                            $('#promo-republish-form').trigger('submit');
+                        }
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .promo-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 4px 4px 16px; border-left: 4px solid #28a745; }
+    .promo-status--pending { border-left-color: #f0ad4e; }
+    .promo-status p { margin: 0; }
+    .promo-status__live { font-weight: 600; }
+    .promo-status__draft { margin-top: 4px !important; color: #555; }
+    .promo-status--pending .promo-status__draft i { color: #f0ad4e; }
+    .promo-status--ok .promo-status__draft i { color: #28a745; }
+    .promo-status__publish { display: flex; gap: 8px; min-width: min(100%, 460px); }
+    .promo-status__publish input { flex: 1 1 auto; }
+</style>

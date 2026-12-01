@@ -1,0 +1,30 @@
+@model PromoBlockModel
+
+<section class="ac-mosaic-section">
+    @if (!string.IsNullOrEmpty(Model.Title))
+    {
+        <h2 class="ac-shelf__title">@Model.Title</h2>
+    }
+    <div class="ac-mosaic">
+        @foreach (var card in Model.Cards)
+        {
+            <a class="ac-promo ac-promo--tile @(card.IsLarge ? "ac-promo--lg" : "") @card.ThemeClass" href="@card.Url">
+                <span class="ac-promo__copy">
+                    <span class="ac-promo__title">@card.Title</span>
+                    @if (!string.IsNullOrEmpty(card.Text))
+                    {
+                        <span class="ac-promo__text">@card.Text</span>
+                    }
+                    @if (!string.IsNullOrEmpty(card.CtaText))
+                    {
+                        <span class="ac-promo__cta">@card.CtaText</span>
+                    }
+                </span>
+                @if (card.ImageUrl != null)
+                {
+                    <img class="ac-promo__img" src="@card.ImageUrl" alt="" loading="lazy" />
+                }
+            </a>
+        }
+    </div>
+</section>

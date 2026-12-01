@@ -1,0 +1,36 @@
+@model PromoBlockModel
+
+@{
+    var main = Model.Cards[0];
+    var next = Model.Cards.Count > 1 ? Model.Cards[1] : null;
+}
+
+<section class="ac-event" aria-label="@(main.Label ?? main.Title)">
+    <a class="ac-event__main" href="@main.Url">
+        @if (!string.IsNullOrEmpty(main.Label))
+        {
+            <span class="ac-event__badge">@main.Label</span>
+        }
+        <span class="ac-event__copy">
+            @if (!string.IsNullOrEmpty(main.Eyebrow))
+            {
+                <span class="ac-event__eyebrow">@main.Eyebrow</span>
+            }
+            <span class="ac-event__title">@main.Title</span>
+        </span>
+        @if (!string.IsNullOrEmpty(main.CtaText))
+        {
+            <span class="ac-event__cta">@main.CtaText</span>
+        }
+    </a>
+    @if (next != null)
+    {
+        <a class="ac-event__next" href="@next.Url">
+            @if (!string.IsNullOrEmpty(next.Eyebrow))
+            {
+                <span class="ac-event__eyebrow">@next.Eyebrow</span>
+            }
+            <span class="ac-event__title">@next.Title</span>
+        </a>
+    }
+</section>

@@ -1,0 +1,11 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Theme colors",
+  "SystemName": "Widgets.ThemeColors",
+  "Version": "1.00",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "AtlasCommerce",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Widgets.ThemeColors.dll",
+  "Description": "Change the AtlasCommerce storefront colors (header, buttons, links, accents, prices) from the admin area, per store."
+}

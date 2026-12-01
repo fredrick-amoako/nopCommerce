@@ -1,0 +1,33 @@
+@model PromoBlockModel
+
+<section class="ac-hero" aria-label="Featured promotions" data-ac-scroller>
+    <div class="ac-scroller">
+        <div class="ac-scroller__track">
+            @foreach (var card in Model.Cards)
+            {
+                <a class="ac-promo ac-promo--hero @card.ThemeClass" href="@card.Url">
+                    <span class="ac-promo__copy">
+                        @if (!string.IsNullOrEmpty(card.Eyebrow))
+                        {
+                            <span class="ac-promo__eyebrow">@card.Eyebrow</span>
+                        }
+                        <span class="ac-promo__title">@card.Title</span>
+                        <span class="ac-promo__cta">@(string.IsNullOrEmpty(card.CtaText) ? T("Plugins.Widgets.HomepagePromos.ShopNow").Text : card.CtaText)</span>
+                    </span>
+                    @if (card.ImageUrl != null)
+                    {
+                        <img class="ac-promo__img" src="@card.ImageUrl" alt="" loading="eager" />
+                    }
+                    @if (!string.IsNullOrEmpty(card.BadgeValue))
+                    {
+                        <span class="ac-promo__badge">
+                            <span class="ac-promo__badge-prefix">@card.BadgePrefix</span>
+                            <span class="ac-promo__badge-value">@card.BadgeValue<small>@card.BadgeSuffix</small></span>
+                        </span>
+                    }
+                </a>
+            }
+        </div>
+        @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_ScrollerArrows.cshtml")
+    </div>
+</section>

@@ -22,14 +22,17 @@
     <div class="atlas-gallery-main-wrapper">
         <div class="atlas-gallery-main" id="atlas-gallery-@Model.Id">
             <div class="atlas-gallery-track" data-index="0">
-                @foreach (var picture in pictures)
+                @for (var i = 0; i < pictures.Count; i++)
                 {
+                    var picture = pictures[i];
+                    @* The first slide is the above-the-fold hero image: load it eagerly with high priority. *@
                     <div class="atlas-gallery-slide">
                         <img src="@picture.ImageUrl"
                              data-full="@picture.FullSizeImageUrl"
                              alt="@picture.AlternateText"
                              title="@picture.Title"
-                             loading="lazy"
+                             loading="@(i == 0 ? "eager" : "lazy")"
+                             fetchpriority="@(i == 0 ? "high" : "auto")"
                              class="atlas-gallery-img" />
                     </div>
                 }
@@ -75,7 +78,7 @@
                 @foreach (var picture in pictures)
                 {
                     <button type="button" class="atlas-gallery-thumb" data-index="@pictures.IndexOf(picture)" aria-label="Show image @(pictures.IndexOf(picture) + 1)">
-                        <img src="@picture.ThumbImageUrl" alt="@picture.AlternateText" loading="lazy" />
+                        <img src="@picture.ThumbImageUrl" alt="@picture.AlternateText" />
                     </button>
                 }
             </div>

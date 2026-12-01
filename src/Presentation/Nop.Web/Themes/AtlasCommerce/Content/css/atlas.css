@@ -7,34 +7,34 @@
    1. Design tokens (swap values to retheme)
    ============================================================ */
 :root {
-  /* Walmart-tier brand */
-  --atlas-primary: #0071ce;
-  --atlas-primary-strong: #004f9e;
-  --atlas-primary-soft: #e6f1fb;
-  --atlas-link: #0071ce;
+  /* Brand */
+  --atlas-primary: #0053e2;
+  --atlas-primary-strong: #002e99;
+  --atlas-primary-soft: #e9f1fe;
+  --atlas-link: #002e99;
 
   --atlas-accent: #ffc220;       /* signature yellow */
   --atlas-accent-strong: #f0a800;
 
-  --atlas-success: #007f3a;
-  --atlas-ink: #1f2933;
-  --atlas-ink-soft: #54616d;
-  --atlas-ink-mute: #8a96a3;
+  --atlas-success: #2a8703;
+  --atlas-ink: #2e2f32;
+  --atlas-ink-soft: #46474a;
+  --atlas-ink-mute: #74767c;
 
   --atlas-surface: #ffffff;
   --atlas-surface-alt: #f6f7f8;
-  --atlas-border: #e6e9ec;
-  --atlas-border-strong: #c8cfd6;
+  --atlas-border: #e3e4e5;
+  --atlas-border-strong: #babbbe;
 
   --atlas-radius-sm: 6px;
-  --atlas-radius: 10px;
+  --atlas-radius: 8px;
   --atlas-radius-lg: 16px;
 
   --atlas-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --atlas-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
   --atlas-shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.12);
 
-  --atlas-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  --atlas-font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
                 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -45,7 +45,7 @@
 body {
   font-family: var(--atlas-font) !important;
   color: var(--atlas-ink);
-  background: var(--atlas-surface-alt);
+  background: var(--atlas-surface);
 }
 
 a,
@@ -56,358 +56,10 @@ a:visited {
 }
 a:hover { text-decoration: underline; }
 
-/* ============================================================
-   2a. Header chrome — Walmart-style blue band.
-       Reinforces DefaultClean's selectors so the layout
-       (header-upper, header-links, header-lower, menu) holds
-       even if the baseline stylesheet is partially shadowed.
-   ============================================================ */
-/* Full-bleed masthead: the blue band spans the whole viewport and the rows
-   inside carry the alignment. The menu bar below is an intentional darker
-   shade (nav-bar pattern) — see .header-menu rules further down. */
-.header {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  text-align: center;
-  background: linear-gradient(180deg, #00316a 0%, #00498d 100%);
-  color: #ffffff;
-  padding: 0;
-}
-.header-upper,
-.header-lower {
-  width: 100%;
-  max-width: min(1600px, 94vw);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-  box-sizing: border-box;
-}
+/* 2a. Header chrome — moved to atlas.skin.css (single-row masthead). */
 
-/* Wider canvas on big screens — DefaultClean locks the column to 1200px at
-   >=1367px, which makes the store feel narrow. Match its media query so we
-   only win there and keep the baseline responsive rules below it. Fluid up
-   to 1600px (never wider than the viewport, so centering never breaks). */
-@media all and (min-width: 1367px) {
-  .master-wrapper-content { width: min(1600px, 94vw); }
-  .footer-upper,
-  .footer-lower { width: min(1600px, 94vw); }
-}
-.header *,
-.header a {
-  color: #ffffff;
-}
-.header a:hover { color: var(--atlas-accent); text-decoration: none; }
 
-/* Category menu — keep the horizontal bar white-on-navy, but force the
-   dropdown flyout panels (white background) back to dark text. The blanket
-   ".header * { color:#fff }" above otherwise makes them invisible. */
-.header-menu {
-  width: 100%;
-  max-width: none;
-}
-/* Align the menu row with the header rows above it */
-.header-menu .menu-container {
-  max-width: min(1600px, 94vw);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-  box-sizing: border-box;
-}
-.header-menu .menu__list-view,
-.header-menu .menu__grid-view {
-  background: #ffffff;
-  box-shadow: var(--atlas-shadow);
-  border-radius: 0 0 var(--atlas-radius-sm) var(--atlas-radius-sm);
-}
-.header-menu .menu__list-view a,
-.header-menu .menu__list-view .menu__link,
-.header-menu .menu__grid-view a,
-.header-menu .menu__grid-view .menu__link {
-  color: var(--atlas-ink);
-}
-.header-menu .menu__list-view a:hover,
-.header-menu .menu__list-view .menu__link:hover,
-.header-menu .menu__grid-view a:hover,
-.header-menu .menu__grid-view .menu__link:hover {
-  color: var(--atlas-primary);
-  background: var(--atlas-primary-soft);
-}
-
-/* White dropdown panels inside the blue header (mini-cart flyout, search
-   autocomplete) also need dark text — they inherit the blanket #fff above. */
-.flyout-cart,
-.mini-shopping-cart,
-.header .ui-autocomplete {
-  color: var(--atlas-ink);
-}
-.flyout-cart a,
-.mini-shopping-cart a,
-.header .ui-autocomplete a {
-  color: var(--atlas-link);
-}
-
-/* Top row: selectors + header links */
-.header-upper {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-}
-.header-selectors-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  border-bottom: 0;
-}
-.header-selectors-wrapper > div {
-  display: inline-block;
-  width: auto;
-  margin: 0;
-}
-.header-selectors-wrapper select {
-  width: auto;
-  min-width: 140px;
-  height: 32px;
-  border-radius: var(--atlas-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  padding: 0 0.5rem;
-}
-
-.header-links-wrapper {
-  padding: 0;
-  margin-left: auto; /* pin the account links to the right edge */
-}
-.header-links ul {
-  font-size: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: right;
-}
-/* DefaultClean gives the cart link a light-gray box (#topcartlink) — it
-   looks broken inside the blue band. Make it a plain link like its siblings. */
-#topcartlink {
-  display: inline-block;
-  width: auto;
-  max-width: none;
-  margin: 0;
-  background: transparent;
-  padding: 0;
-}
-.header-links li {
-  display: inline-block;
-  margin: 0 0 0 1rem;
-}
-.header-links li:first-child { margin-left: 0; }
-.header-links span,
-.header-links a {
-  display: inline-block;
-  font-size: 0.85rem;
-  line-height: 32px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 500;
-}
-
-/* Middle row: logo + search */
-.header-lower {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  flex-wrap: wrap;
-}
-.header-logo {
-  margin: 0;
-  text-align: left;
-  flex: 0 0 auto;
-}
-.header-logo a {
-  display: inline-flex;
-  align-items: center;
-  line-height: 0;
-}
-.header-logo a img {
-  max-height: 56px;
-  max-width: 220px;
-  width: auto;
-  opacity: 1;
-}
-
-.search-box {
-  flex: 1 1 320px;
-  max-width: 560px;
-}
-.search-box form {
-  display: flex;
-  flex-flow: row nowrap;
-  justify-content: stretch;
-  gap: 0;
-}
-.search-box input.search-box-text {
-  flex: 1 1 auto;
-  width: auto;
-  height: 44px;
-  margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--atlas-radius-sm) 0 0 var(--atlas-radius-sm);
-  padding: 0 0.75rem;
-  background: #fff;
-  color: var(--atlas-ink);
-  font-size: 1rem;
-}
-.search-box .search-box-category {
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-left: 0;
-  background: #fff;
-  color: var(--atlas-ink);
-  padding: 0 0.5rem;
-}
-.search-box .search-box-button {
-  min-width: 110px;
-  height: 44px;
-  border: 0;
-  border-radius: 0 var(--atlas-radius-sm) var(--atlas-radius-sm) 0;
-  background: var(--atlas-accent);
-  color: var(--atlas-ink);
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  text-transform: uppercase;
-  padding: 0 1.25rem;
-  letter-spacing: 0.04em;
-}
-.search-box .search-box-button:hover { background: var(--atlas-accent-strong); }
-.search-box .search-box-button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: -3px;
-}
-
-/* Cart hover flyout — opaque white panel (DefaultClean positions it, we own
-   the surface). The old semi-transparent "chip" styling was unreadable over
-   the blue band. */
-#flyout-cart {
-  background: #ffffff;
-  padding: 0.75rem 1rem;
-  border-radius: var(--atlas-radius-sm);
-  box-shadow: var(--atlas-shadow);
-}
-#flyout-cart a { color: var(--atlas-link); }
-.mini-cart-count .cart-qty {
-  background: var(--atlas-accent);
-  color: var(--atlas-ink);
-  border-radius: 999px;
-  padding: 0.1rem 0.45rem;
-  font-weight: 700;
-}
-
-/* Main menu row */
-.header-menu {
-  background: #002952;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 0;
-  margin: 0;
-  min-height: 0;
-}
-.header-menu:empty { display: none; }
-.header-menu,
-.header-menu a {
-  color: #ffffff;
-}
-.header-menu a:hover { color: var(--atlas-accent); }
-
-/* Force the main menu to lay out horizontally on desktop so vertical
-   bullets never appear, regardless of whether DefaultClean's
-   mobile/desktop media queries are applied. */
-@media (min-width: 1001px) {
-  .menu {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .menu > .menu__item {
-    display: inline-block;
-    width: auto;
-    padding: 0.85rem 1.1rem;
-    background: transparent;
-    color: #fff;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .menu > .menu__item:last-child { border-right: 0; }
-  .menu > .menu__item:hover,
-  .menu > .menu__item:focus-within { background: rgba(255, 255, 255, 0.08); }
-  .menu__item-toggle {
-    display: inline-block;
-    background: transparent;
-    border: 0;
-    color: #fff;
-    cursor: pointer;
-    padding: 0;
-    font: inherit;
-    line-height: 1.2;
-  }
-  .menu__item-toggle::after { display: none; }
-  .menu-dropdown { display: inline-block; }
-}
-@media (max-width: 1000px) {
-  .menu {
-    display: block;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .menu > .menu__item {
-    display: block;
-    width: 100%;
-    padding: 0;
-    background: transparent;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .menu__item-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    background: transparent;
-    border: 0;
-    color: #fff;
-    padding: 1rem 1.25rem;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .header-upper { gap: 0.5rem; }
-  .header-links li { margin: 0 0 0 0.75rem; }
-  .header-lower { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-  .header-logo a img { max-height: 44px; }
-  .search-box input.search-box-text,
-  .search-box .search-box-category,
-  .search-box .search-box-button { height: 40px; }
-}
-
-/* Breadcrumb — slim walmart-style */
+/* Breadcrumb — slim */
 .breadcrumb {
   background: transparent;
   border-bottom: 1px solid var(--atlas-border);
@@ -420,7 +72,7 @@ a:hover { text-decoration: underline; }
 .breadcrumb a:hover { color: var(--atlas-primary); }
 .breadcrumb .delimiter { color: var(--atlas-ink-mute); }
 
-/* Headings — Walmart-tier typography */
+/* Headings */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--atlas-font);
   color: var(--atlas-ink);
@@ -480,7 +132,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ============================================================
    2b. Storefront product grid (home, category, search).
-       Walmart-style clean cards.
+       clean cards.
    ============================================================ */
 .item-grid {
   display: grid;
@@ -1088,7 +740,7 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
 .block .sublist a:hover { color: var(--atlas-primary); }
 
 /* ============================================================
-   3. Product details page — Walmart-tier layout.
+   3. Product details page layout.
    ============================================================ */
 .atlas-product-page {
   font-family: var(--atlas-font);
@@ -1487,7 +1139,7 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
   gap: 0.5rem;
 }
 
-/* Prices — Walmart-style prominent */
+/* Prices — prominent */
 .atlas-product-page .prices {
   background: var(--atlas-surface-alt);
   border-radius: var(--atlas-radius);
@@ -1546,7 +1198,7 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
   margin-top: 0.25rem;
 }
 
-/* Buttons — Walmart-style: full-width, big, primary blue + secondary outline */
+/* Buttons — full-width, big, primary blue + secondary outline */
 .atlas-btn {
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,76 @@
+using Nop.Core.Caching;
+using Nop.Web.Framework.Infrastructure;
+
+namespace Nop.Plugin.Widgets.HomepagePromos;
+
+/// <summary>
+/// Represents plugin constants
+/// </summary>
+public static class HomepagePromosDefaults
+{
+    /// <summary>
+    /// Gets the plugin system name
+    /// </summary>
+    public static string SystemName => "Widgets.HomepagePromos";
+
+    /// <summary>
+    /// Gets the virtual path of the plugin folder
+    /// </summary>
+    public static string PluginPath => "~/Plugins/Widgets.HomepagePromos";
+
+    /// <summary>
+    /// Gets the query string that shows the draft layout to admins instead of the published one
+    /// </summary>
+    public static string PreviewQueryParameter => "promopreview";
+
+    /// <summary>
+    /// Gets the admin menu item system name
+    /// </summary>
+    public static string MenuSystemName => "Homepage promotions";
+
+    /// <summary>
+    /// Gets the home page widget zones a section can be placed in, in page order
+    /// </summary>
+    public static IReadOnlyList<string> WidgetZones { get; } =
+    [
+        PublicWidgetZones.HomepageTop,
+        PublicWidgetZones.HomepageBeforeCategories,
+        PublicWidgetZones.HomepageBeforeProducts,
+        PublicWidgetZones.HomepageBeforeBestSellers,
+        PublicWidgetZones.HomepageBottom
+    ];
+
+    /// <summary>
+    /// Gets the colour themes the storefront stylesheet defines
+    /// </summary>
+    public static IReadOnlyList<string> Themes { get; } = ["blue", "navy", "yellow", "sky", "mint", "blush", "light"];
+
+    #region Routes
+
+    public static class Routes
+    {
+        public static string ConfigurationRouteName => "Plugin.Widgets.HomepagePromos.Configure";
+    }
+
+    #endregion
+
+    #region Caching
+
+    /// <summary>
+    /// Key for the published (live) layout
+    /// </summary>
+    public static CacheKey LiveLayoutCacheKey => new("Nop.plugins.widgets.homepagepromos.live");
+
+    #endregion
+
+    #region Permissions
+
+    public static class Permissions
+    {
+        public const string VIEW = "HomepagePromos.View";
+        public const string MANAGE = "HomepagePromos.Manage";
+        public const string PUBLISH = "HomepagePromos.Publish";
+    }
+
+    #endregion
+}

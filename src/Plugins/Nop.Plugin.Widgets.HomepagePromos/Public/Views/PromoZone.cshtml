@@ -1,0 +1,39 @@
+@model PromoZoneModel
+
+@{
+    NopHtml.AppendCssFileParts($"{HomepagePromosDefaults.PluginPath}/Content/promos.css");
+    NopHtml.AddScriptParts(ResourceLocation.Footer, $"{HomepagePromosDefaults.PluginPath}/Content/promos.js");
+    const string views = "~/Plugins/Widgets.HomepagePromos/Public/Views/";
+}
+
+@if (Model.ShowPreviewRibbon)
+{
+    <div class="ac-preview-ribbon" role="status">@T("Plugins.Widgets.HomepagePromos.PreviewRibbon")</div>
+}
+@if (Model.HideDefaultSlider)
+{
+    <style>.home-page .nop-slider, .home-page .slider-wrapper { display: none !important; }</style>
+}
+
+@foreach (var block in Model.Blocks)
+{
+    switch (block.SectionType)
+    {
+        case PromoSectionType.HeroCarousel:
+            @await Html.PartialAsync(views + "_Hero.cshtml", block)
+            break;
+        case PromoSectionType.EventBanner:
+            @await Html.PartialAsync(views + "_EventBanner.cshtml", block)
+            break;
+        case PromoSectionType.DealShelf:
+        case PromoSectionType.CategoryShelf:
+            @await Html.PartialAsync(views + "_Shelf.cshtml", block)
+            break;
+        case PromoSectionType.PromoMosaic:
+            @await Html.PartialAsync(views + "_Mosaic.cshtml", block)
+            break;
+        case PromoSectionType.AdBanner:
+            @await Html.PartialAsync(views + "_AdBanner.cshtml", block)
+            break;
+    }
+}
