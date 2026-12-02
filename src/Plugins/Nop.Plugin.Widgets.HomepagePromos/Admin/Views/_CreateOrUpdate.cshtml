@@ -1,0 +1,134 @@
+@model PromoSectionModel
+
+@{
+    var type = (PromoSectionType)Model.SectionTypeId;
+}
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <nop-cards id="promo-section-cards">
+                <nop-card asp-name="promo-section-info" asp-icon="fas fa-info" asp-title="@T("Plugins.Widgets.HomepagePromos.Section.Info")" asp-hide-block-attribute-name="HomepagePromos.HideInfoBlock" asp-hide="false" asp-advanced="false">
+                    <div class="card-body">
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Name" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Name" asp-required="true" />
+                                <span asp-validation-for="Name"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="SectionTypeId" /></div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="SectionTypeId" asp-items="Model.AvailableSectionTypes" />
+                            </div>
+                        </div>
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf PromoMosaic">
+                            <div class="col-md-3"><nop-label asp-for="Title" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Title" />
+                                <span asp-validation-for="Title"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf">
+                            <div class="col-md-3"><nop-label asp-for="Subtitle" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Subtitle" />
+                                <span asp-validation-for="Subtitle"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" data-promo-types="CategoryShelf">
+                            <div class="col-md-3"><nop-label asp-for="CategoryId" /></div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="CategoryId" asp-items="Model.AvailableCategories" />
+                                <span asp-validation-for="CategoryId"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf">
+                            <div class="col-md-3"><nop-label asp-for="MaxProducts" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="MaxProducts" />
+                                <span asp-validation-for="MaxProducts"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" data-promo-types="DealShelf">
+                            <div class="col-md-3"><nop-label asp-for="ViewAllUrl" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="ViewAllUrl" />
+                                <span asp-validation-for="ViewAllUrl"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="WidgetZone" /></div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="WidgetZone" asp-items="Model.AvailableWidgetZones" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="DisplayOrder" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="DisplayOrder" />
+                                <span asp-validation-for="DisplayOrder"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Published" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="Published" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="StartDateUtc" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="StartDateUtc" />
+                                <span asp-validation-for="StartDateUtc"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="EndDateUtc" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="EndDateUtc" />
+                                <span asp-validation-for="EndDateUtc"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row" @(Model.AvailableStores.Count <= 1 ? Html.Raw("style=\"display:none\"") : null)>
+                            <div class="col-md-3"><nop-label asp-for="SelectedStoreIds" /></div>
+                            <div class="col-md-9">
+                                <nop-select asp-for="SelectedStoreIds" asp-items="Model.AvailableStores" asp-multiple="true" />
+                                <script>
+                                    $(function () {
+                                        $('#@Html.IdFor(model => model.SelectedStoreIds)').select2({ closeOnSelect: false });
+                                    });
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                </nop-card>
+
+                <nop-card asp-name="promo-section-items" asp-icon="fas fa-clone" asp-title="@T("Plugins.Widgets.HomepagePromos.Section.Items")" asp-hide-block-attribute-name="HomepagePromos.HideItemsBlock" asp-hide="false" asp-advanced="false">
+                    @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Admin/Views/_CreateOrUpdate.Items.cshtml", Model)
+                </nop-card>
+            </nop-cards>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Show only the fields that apply to the chosen section type.
+    $(function () {
+        var names = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Enum.GetValues<PromoSectionType>().ToDictionary(t => ((int)t).ToString(), t => t.ToString())));
+        var $type = $('#@Html.IdFor(model => model.SectionTypeId)');
+
+        function toggleFields() {
+            var current = names[$type.val()];
+            $('[data-promo-types]').each(function () {
+                var types = $(this).data('promoTypes').split(' ');
+                $(this).toggle(types.indexOf(current) >= 0);
+            });
+        }
+
+        $type.on('change', toggleFields);
+        toggleFields();
+    });
+</script>

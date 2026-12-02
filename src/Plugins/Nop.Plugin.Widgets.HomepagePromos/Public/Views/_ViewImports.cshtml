@@ -1,0 +1,12 @@
+@inherits Nop.Web.Framework.Mvc.Razor.NopRazorPage<TModel>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, Nop.Web.Framework
+
+@inject INopHtmlHelper NopHtml
+
+@using System.Text.Encodings.Web
+@using Nop.Web.Framework.UI
+@using Nop.Web.Models.Catalog
+@using Nop.Plugin.Widgets.HomepagePromos
+@using Nop.Plugin.Widgets.HomepagePromos.Domain
+@using Nop.Plugin.Widgets.HomepagePromos.Public.Models

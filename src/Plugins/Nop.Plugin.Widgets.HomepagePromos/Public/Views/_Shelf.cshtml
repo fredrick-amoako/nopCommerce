@@ -1,0 +1,30 @@
+@model PromoBlockModel
+
+<section class="ac-shelf @(Model.SectionType == PromoSectionType.DealShelf ? "ac-shelf--deals" : "")" data-ac-scroller>
+    <header class="ac-shelf__head">
+        <div>
+            @if (!string.IsNullOrEmpty(Model.Title))
+            {
+                <h2 class="ac-shelf__title">@Model.Title</h2>
+            }
+            @if (!string.IsNullOrEmpty(Model.Subtitle))
+            {
+                <p class="ac-shelf__subtitle">@Model.Subtitle</p>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.ViewAllUrl))
+        {
+            <a class="ac-shelf__all" href="@Model.ViewAllUrl">@T("Plugins.Widgets.HomepagePromos.ViewAll")</a>
+        }
+    </header>
+    <div class="ac-scroller">
+        <div class="ac-scroller__track">
+            @foreach (var product in Model.Products)
+            {
+                @* .item-box lets the theme's product card styles apply, as in the stock product grid *@
+                <div class="ac-scroller__item item-box">@await Html.PartialAsync("_ProductBox", product)</div>
+            }
+        </div>
+        @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_ScrollerArrows.cshtml")
+    </div>
+</section>

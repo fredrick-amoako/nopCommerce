@@ -1,0 +1,123 @@
+@model HeaderLinksModel
+@using Nop.Core.Domain.Customers
+@using Nop.Services.Helpers
+@inject IWebHelper webHelper
+
+@* Atlas Commerce — account cluster.
+   Each entry = icon + two-line label (small line / bold line).
+   Keeps the .cart-qty / .wishlist-qty hooks that AjaxCart updates; atlas.js
+   strips the "(n)" wrapper so the cart count renders as a yellow badge. *@
+@{
+    var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url)
+        ? url.ToString()
+        : webHelper.GetRawUrl(Context.Request);
+}
+<div class="header-links ac-links">
+    <ul>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksBefore, additionalData = Model })
+        @if (Model.WishlistEnabled)
+        {
+            <li class="ac-link ac-link--wishlist">
+                <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" class="ico-wishlist">
+                    <svg class="ac-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3l-1.3-1.2C5.9 14.8 3 12.1 3 8.8 3 6.1 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.3-2.9 6-7.7 10.3L12 20.3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span class="ac-link__text">
+                        <span class="ac-link__small wishlist-label">@T("Wishlist")</span>
+                        <span class="ac-link__bold">My Items <span class="wishlist-qty">@T("Wishlist.HeaderQuantity", Model.WishlistItems)</span></span>
+                    </span>
+                </a>
+            </li>
+        }
+        @if (Model.AllowPrivateMessages)
+        {
+            <li class="ac-link ac-link--inbox">
+                <a href="@Url.RouteUrl(NopRouteNames.Standard.PRIVATE_MESSAGES, new { tab = "" })" class="ico-inbox">
+                    <svg class="ac-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span class="ac-link__text">
+                        <span class="ac-link__small inbox-label">@T("PrivateMessages.Inbox")</span>
+                        <span class="ac-link__bold inbox-unread">@Model.UnreadPrivateMessages</span>
+                    </span>
+                </a>
+            </li>
+        }
+        <li class="ac-link ac-link--account" tabindex="-1">
+            @if (Model.IsAuthenticated)
+            {
+                <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)" class="ico-account" aria-haspopup="true">
+                    <svg class="ac-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span class="ac-link__text">
+                        <span class="ac-link__small">@(string.IsNullOrEmpty(Model.CustomerName) ? T("Account.MyAccount").Text : Model.CustomerName)</span>
+                        <span class="ac-link__bold">@T("Account.MyAccount")</span>
+                    </span>
+                </a>
+                <div class="ac-dropdown" role="menu">
+                    <a role="menuitem" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)">@T("Account.MyAccount")</a>
+                    <a role="menuitem" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)">@T("Account.CustomerOrders")</a>
+                    <a role="menuitem" href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)" class="ico-logout">@T("Account.Logout")</a>
+                </div>
+            }
+            else
+            {
+                <a href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl })" class="ico-login" aria-haspopup="true">
+                    <svg class="ac-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span class="ac-link__text">
+                        <span class="ac-link__small">@T("Account.Login")</span>
+                        <span class="ac-link__bold">@T("Account.MyAccount")</span>
+                    </span>
+                </a>
+                <div class="ac-dropdown" role="menu">
+                    <a role="menuitem" class="ac-dropdown__btn" href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl })">@T("Account.Login")</a>
+                    @if (Model.RegistrationType != UserRegistrationType.Disabled)
+                    {
+                        <a role="menuitem" class="ac-dropdown__btn ac-dropdown__btn--outline ico-register" href="@Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl })">@T("Account.Register")</a>
+                    }
+                </div>
+            }
+        </li>
+        @if (Model.ShoppingCartEnabled)
+        {
+            <li id="topcartlink" class="ac-link ac-link--cart">
+                <a href="@Url.RouteUrl(NopRouteNames.General.CART)" class="ico-cart" aria-label="@T("ShoppingCart")">
+                    <span class="ac-cart__icon-wrap">
+                        <svg class="ac-link__icon ac-cart__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11h11.2l2-8H6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>
+                        <span class="cart-qty ac-cart__badge">@T("ShoppingCart.HeaderQuantity", Model.ShoppingCartItems)</span>
+                    </span>
+                    <span class="ac-cart__total" data-ac-cart-total></span>
+                </a>
+            </li>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksAfter, additionalData = Model })
+    </ul>
+    @if (Model.AllowPrivateMessages && !string.IsNullOrEmpty(Model.AlertMessage))
+    {
+        <script asp-location="Footer">
+            $(function() {
+                displayPopupNotification('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.AlertMessage))', 'success', false);
+            });
+        </script>
+    }
+    @if (Model.ShoppingCartEnabled)
+    {
+        <script asp-location="Footer">
+            $(function() {
+                $('.ac-header').on({
+                    focus: function(){ $('#flyout-cart').addClass('active'); },
+                    focusout: function() {
+                        setTimeout(function() {
+                            if (!$('#topcartlink, #flyout-cart').find(':focus').length) {
+                                $('#flyout-cart').removeClass('active');
+                            }
+                        }, 0)
+                    },
+                    mouseenter: function() { $('#flyout-cart').addClass('active'); },
+                    mouseleave: function() { $('#flyout-cart').removeClass('active'); }
+                }, '#topcartlink, #flyout-cart');
+
+                var localized_data = {
+                    AjaxCartFailure: "@T("AjaxCart.Failure")"
+                };
+
+                AjaxCart.init(@Model.UsePopupNotifications.ToString().ToLowerInvariant(), '.header-links .cart-qty', '.header-links .wishlist-qty', '#flyout-cart', localized_data);
+            });
+        </script>
+    }
+</div>

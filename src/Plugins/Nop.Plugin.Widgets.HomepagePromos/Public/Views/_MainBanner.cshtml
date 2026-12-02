@@ -1,0 +1,64 @@
+@model PromoBlockModel
+
+@{
+    var count = Model.Cards.Count;
+    var multiple = count > 1;
+    //phone pictures are used only when every slide has one, so all slides share one shape on phones (4:3);
+    //otherwise phones show the wide pictures uncropped
+    var mobileArt = Model.Cards.All(c => c.MobileImageUrl != null);
+}
+
+<section class="ac-banner @(mobileArt ? "ac-banner--mobile-art" : null)" aria-roledescription="carousel"
+         aria-label="@T("Plugins.Widgets.HomepagePromos.Banner.Label")" @(multiple ? "data-ac-banner" : null)>
+    <div class="ac-scroller">
+        <div class="ac-scroller__track" @(multiple ? Html.Raw("aria-live=\"off\"") : null)>
+            @for (var i = 0; i < count; i++)
+            {
+                var slide = Model.Cards[i];
+                var first = i == 0;
+                <div class="ac-banner__slide" @(multiple ? Html.Raw($"role=\"group\" aria-roledescription=\"slide\" aria-label=\"{i + 1} / {count}\"") : null)>
+                    @if (slide.Url != null)
+                    {
+                        @:<a class="ac-banner__link" href="@slide.Url">
+                    }
+                    <picture>
+                        @if (mobileArt)
+                        {
+                            <source media="(max-width: 767px)" srcset="@slide.MobileImageUrl" />
+                        }
+                        <img class="ac-banner__img" src="@slide.ImageUrl" alt="@slide.Title"
+                             loading="@(first ? "eager" : "lazy")" @(first ? Html.Raw("fetchpriority=\"high\"") : null) />
+                    </picture>
+                    @if (slide.Url != null)
+                    {
+                        @:</a>
+                    }
+                </div>
+            }
+        </div>
+        @if (multiple)
+        {
+            @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_ScrollerArrows.cshtml")
+        }
+    </div>
+    @if (multiple)
+    {
+        <div class="ac-banner__controls">
+            <button type="button" class="ac-banner__toggle" data-ac-banner-toggle
+                    data-label-pause="@T("Plugins.Widgets.HomepagePromos.Banner.Pause")"
+                    data-label-play="@T("Plugins.Widgets.HomepagePromos.Banner.Play")"
+                    aria-label="@T("Plugins.Widgets.HomepagePromos.Banner.Pause")">
+                <svg class="ac-banner__icon-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
+                <svg class="ac-banner__icon-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>
+            </button>
+            <div class="ac-banner__dots">
+                @for (var i = 0; i < count; i++)
+                {
+                    <button type="button" class="ac-banner__dot" data-ac-banner-dot="@i"
+                            aria-label="@T("Plugins.Widgets.HomepagePromos.Banner.GoTo", i + 1)"
+                            @(i == 0 ? Html.Raw("aria-current=\"true\"") : null)></button>
+                }
+            </div>
+        </div>
+    }
+</section>

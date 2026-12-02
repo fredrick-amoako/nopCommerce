@@ -1,0 +1,17 @@
+@* After a successful save: refresh the cards grid on the page that opened the popup, then close.
+   btnId/formId come from the query string, so only letters, digits, '-' and '_' are allowed. *@
+@{
+    static string SafeId(string value) =>
+        new string((value ?? string.Empty).Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray());
+
+    var formId = SafeId(Context.Request.Query["formId"]);
+    var btnId = SafeId(Context.Request.Query["btnId"]);
+}
+@if (ViewBag.RefreshPage == true)
+{
+    <script>
+        try { window.opener.document.forms['@formId']['@btnId'].click(); }
+        catch (e) { }
+        window.close();
+    </script>
+}

@@ -1,0 +1,30 @@
+@model PromoBlockModel
+
+@foreach (var card in Model.Cards)
+{
+    <a class="ac-promo ac-promo--banner @card.ThemeClass" href="@card.Url">
+        @if (!string.IsNullOrEmpty(card.Label))
+        {
+            <span class="ac-promo__label">@card.Label</span>
+        }
+        <span class="ac-promo__copy">
+            @if (!string.IsNullOrEmpty(card.Eyebrow))
+            {
+                <span class="ac-promo__eyebrow">@card.Eyebrow</span>
+            }
+            <span class="ac-promo__title">@card.Title</span>
+            @if (!string.IsNullOrEmpty(card.Text))
+            {
+                <span class="ac-promo__text">@card.Text</span>
+            }
+        </span>
+        @if (card.ImageUrl != null)
+        {
+            <img class="ac-promo__img" src="@card.ImageUrl" alt="" loading="lazy" />
+        }
+        @if (!string.IsNullOrEmpty(card.CtaText))
+        {
+            <span class="ac-promo__cta">@card.CtaText</span>
+        }
+    </a>
+}

@@ -1,0 +1,349 @@
+@model ConfigurationModel
+@using System.Text.Json
+@{
+    Layout = "_ConfigurePlugin";
+    var defaults = Nop.Plugin.Widgets.ThemeColors.Services.ThemePalette.Default.Colors;
+}
+
+@await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+
+<style>
+    .tc-color { display: flex; align-items: center; gap: 8px; max-width: 260px; }
+    .tc-color__picker { flex: 0 0 44px; width: 44px; height: 38px; padding: 2px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; cursor: pointer; }
+    .tc-color__picker:disabled { cursor: not-allowed; opacity: .5; }
+    .tc-color__hex { font-family: SFMono-Regular, Menlo, Consolas, monospace; text-transform: lowercase; }
+    .tc-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tc-preset { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid #ced4da; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; }
+    .tc-preset:hover, .tc-preset:focus-visible { border-color: #3c8dbc; }
+    .tc-preset__dots { display: inline-flex; }
+    .tc-preset__dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; margin-left: -4px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+    .tc-preset__dots span:first-child { margin-left: 0; }
+
+    .tc-sticky { position: sticky; top: 16px; }
+    .tc-preview { border: 1px solid #dee2e6; border-radius: 10px; overflow: hidden; font-family: Figtree, 'Helvetica Neue', Arial, sans-serif; color: var(--p-text); background: #fff; }
+    .tc-preview__header { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--p-primary); }
+    .tc-preview__logo { width: 28px; height: 28px; border-radius: 50%; background: var(--p-accent); flex: 0 0 auto; }
+    .tc-preview__search { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 3px 0 12px; border-radius: 999px; background: #fff; color: #74767c; font-size: 12px; }
+    .tc-preview__search i { width: 26px; height: 26px; border-radius: 50%; background: var(--p-primary-dark); }
+    .tc-preview__cart { position: relative; width: 24px; height: 24px; border-radius: 6px; border: 2px solid #fff; flex: 0 0 auto; }
+    .tc-preview__cart b { position: absolute; top: -9px; right: -9px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--p-accent); color: var(--p-text); font-size: 10px; line-height: 16px; text-align: center; }
+    .tc-preview__body { padding: 16px; background: var(--p-soft); }
+    .tc-preview__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+    .tc-preview__h { margin: 0; font-size: 17px; font-weight: 800; color: var(--p-heading); }
+    .tc-preview__link { color: var(--p-primary-dark); font-size: 13px; font-weight: 700; text-decoration: underline; }
+    .tc-preview__text { margin: 0 0 12px; font-size: 13px; }
+    .tc-preview__card { position: relative; padding: 12px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .tc-preview__img { height: 64px; border-radius: 6px; background: var(--p-tint); margin-bottom: 8px; }
+    .tc-preview__sale { position: absolute; top: 18px; left: 18px; padding: 2px 6px; border-radius: 4px; background: var(--p-sale); color: #fff; font-size: 10px; font-weight: 700; }
+    .tc-preview__price { font-size: 20px; font-weight: 800; color: var(--p-price); }
+    .tc-preview__was { margin-left: 6px; font-size: 12px; color: #74767c; text-decoration: line-through; }
+    .tc-preview__name { margin: 2px 0 10px; font-size: 13px; }
+    .tc-preview__add { display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--p-primary); color: #fff; font-size: 13px; font-weight: 700; }
+    .tc-preview__footer { padding: 12px 16px; background: var(--p-primary-dark); color: #fff; font-size: 12px; }
+    .tc-contrast { margin-top: 12px; font-size: 13px; }
+    .tc-contrast ul { margin: 4px 0 0; padding-left: 18px; }
+</style>
+
+<form asp-controller="ThemeColors" asp-action="Configure" method="post" id="theme-colors-form">
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="card-body">
+                @T("Plugins.Widgets.ThemeColors.Instructions")
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+        <div class="card card-default">
+            <div class="card-body">
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="Enabled_OverrideForStore" asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="Enabled" />
+                    </div>
+                    <div class="col-md-9">
+                        <nop-editor asp-for="Enabled" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <div class="label-wrapper">
+                            <label class="col-form-label">@T("Plugins.Widgets.ThemeColors.Presets")</label>
+                            <div title="@T("Plugins.Widgets.ThemeColors.Presets.Hint")" data-toggle="tooltip" class="ico-help"><i class="fas fa-question-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-presets" data-tc-presets="@JsonSerializer.Serialize(Model.Presets.ToDictionary(p => p.Key, p => p.Colors))">
+                            @foreach (var preset in Model.Presets)
+                            {
+                                <button type="button" class="tc-preset" data-tc-preset="@preset.Key">
+                                    <span class="tc-preset__dots" aria-hidden="true">
+                                        <span style="background:@preset.Colors["PrimaryColor"]"></span>
+                                        <span style="background:@preset.Colors["PrimaryDarkColor"]"></span>
+                                        <span style="background:@preset.Colors["AccentColor"]"></span>
+                                    </span>
+                                    @preset.Name
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="PrimaryColor_OverrideForStore" asp-input="PrimaryColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="PrimaryColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="PrimaryColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.PrimaryColor")" />
+                            <input asp-for="PrimaryColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="PrimaryColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="PrimaryDarkColor_OverrideForStore" asp-input="PrimaryDarkColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="PrimaryDarkColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="PrimaryDarkColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.PrimaryDarkColor")" />
+                            <input asp-for="PrimaryDarkColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="PrimaryDarkColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="HeadingColor_OverrideForStore" asp-input="HeadingColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="HeadingColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="HeadingColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.HeadingColor")" />
+                            <input asp-for="HeadingColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="HeadingColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="AccentColor_OverrideForStore" asp-input="AccentColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="AccentColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="AccentColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.AccentColor")" />
+                            <input asp-for="AccentColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="AccentColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="PriceColor_OverrideForStore" asp-input="PriceColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="PriceColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="PriceColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.PriceColor")" />
+                            <input asp-for="PriceColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="PriceColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="SaleColor_OverrideForStore" asp-input="SaleColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="SaleColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="SaleColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.SaleColor")" />
+                            <input asp-for="SaleColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="SaleColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="TextColor_OverrideForStore" asp-input="TextColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="TextColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="TextColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.TextColor")" />
+                            <input asp-for="TextColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="TextColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <nop-override-store-checkbox asp-for="SoftBackgroundColor_OverrideForStore" asp-input="SoftBackgroundColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                        <nop-label asp-for="SoftBackgroundColor" />
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tc-color" data-tc-field="SoftBackgroundColor">
+                            <input type="color" class="tc-color__picker" aria-label="@T("Plugins.Widgets.ThemeColors.Fields.SoftBackgroundColor")" />
+                            <input asp-for="SoftBackgroundColor" class="form-control tc-color__hex" maxlength="7" placeholder="#rrggbb" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <span asp-validation-for="SoftBackgroundColor"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">&nbsp;</div>
+                    <div class="col-md-9">
+                        <button type="submit" name="save" class="btn btn-primary">@T("Admin.Common.Save")</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-default tc-sticky">
+                    <div class="card-header">@T("Plugins.Widgets.ThemeColors.Preview")</div>
+                    <div class="card-body">
+                        <div class="tc-preview" id="tc-preview" aria-hidden="true">
+                            <div class="tc-preview__header">
+                                <span class="tc-preview__logo"></span>
+                                <span class="tc-preview__search">@T("Plugins.Widgets.ThemeColors.Preview.Search")<i></i></span>
+                                <span class="tc-preview__cart"><b>3</b></span>
+                            </div>
+                            <div class="tc-preview__body">
+                                <div class="tc-preview__head">
+                                    <h3 class="tc-preview__h">@T("Plugins.Widgets.ThemeColors.Preview.Heading")</h3>
+                                    <span class="tc-preview__link">@T("Plugins.Widgets.ThemeColors.Preview.Link")</span>
+                                </div>
+                                <p class="tc-preview__text">@T("Plugins.Widgets.ThemeColors.Preview.Body")</p>
+                                <div class="tc-preview__card">
+                                    <div class="tc-preview__img"></div>
+                                    <span class="tc-preview__sale">@T("Plugins.Widgets.ThemeColors.Preview.Badge")</span>
+                                    <div><span class="tc-preview__price">$24.99</span><span class="tc-preview__was">$34.99</span></div>
+                                    <div class="tc-preview__name">Wireless headphones</div>
+                                    <span class="tc-preview__add">@T("Plugins.Widgets.ThemeColors.Preview.Add")</span>
+                                </div>
+                            </div>
+                            <div class="tc-preview__footer">@T("Plugins.Widgets.ThemeColors.Preview.Footer")</div>
+                        </div>
+                        <div class="tc-contrast" id="tc-contrast" role="status"
+                             data-ok="@T("Plugins.Widgets.ThemeColors.Contrast.Ok")"
+                             data-warning="@T("Plugins.Widgets.ThemeColors.Contrast.Warning")"
+                             data-on-primary="@T("Plugins.Widgets.ThemeColors.Contrast.OnPrimary")"
+                             data-on-primary-dark="@T("Plugins.Widgets.ThemeColors.Contrast.OnPrimaryDark")"
+                             data-on-accent="@T("Plugins.Widgets.ThemeColors.Contrast.OnAccent")"
+                             data-text="@T("Plugins.Widgets.ThemeColors.Contrast.Text")"
+                             data-price="@T("Plugins.Widgets.ThemeColors.Contrast.Price")"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    (function () {
+        var defaults = @Html.Raw(JsonSerializer.Serialize(defaults));
+        var hexRe = /^#[0-9a-f]{6}$/i;
+        var form = document.getElementById('theme-colors-form');
+        var preview = document.getElementById('tc-preview');
+        var contrastBox = document.getElementById('tc-contrast');
+        var presetsHost = form.querySelector('[data-tc-presets]');
+        var presets = JSON.parse(presetsHost.getAttribute('data-tc-presets'));
+        var rows = Array.prototype.slice.call(form.querySelectorAll('[data-tc-field]'));
+
+        function normalize(v) {
+            v = (v || '').trim().toLowerCase();
+            if (v && v[0] !== '#') v = '#' + v;
+            if (/^#[0-9a-f]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+            return v;
+        }
+        function value(field) {
+            var row = form.querySelector('[data-tc-field="' + field + '"]');
+            var v = normalize(row.querySelector('.tc-color__hex').value);
+            return hexRe.test(v) ? v : defaults[field];
+        }
+        function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+        function mix(hex, withHex, amount) {
+            var a = rgb(hex), b = rgb(withHex);
+            return '#' + a.map(function (c, i) { return Math.round(c + (b[i] - c) * amount).toString(16).padStart(2, '0'); }).join('');
+        }
+        function luminance(hex) {
+            var c = rgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        function contrast(a, b) {
+            var l1 = luminance(a), l2 = luminance(b);
+            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }
+
+        function update() {
+            var c = {};
+            rows.forEach(function (row) { c[row.getAttribute('data-tc-field')] = value(row.getAttribute('data-tc-field')); });
+            var s = preview.style;
+            s.setProperty('--p-primary', c.PrimaryColor);
+            s.setProperty('--p-primary-dark', c.PrimaryDarkColor);
+            s.setProperty('--p-tint', mix(c.PrimaryColor, '#ffffff', 0.91));
+            s.setProperty('--p-heading', c.HeadingColor);
+            s.setProperty('--p-accent', c.AccentColor);
+            s.setProperty('--p-price', c.PriceColor);
+            s.setProperty('--p-sale', c.SaleColor);
+            s.setProperty('--p-text', c.TextColor);
+            s.setProperty('--p-soft', c.SoftBackgroundColor);
+
+            var d = contrastBox.dataset, issues = [];
+            [[contrast('#ffffff', c.PrimaryColor), d.onPrimary],
+             [contrast('#ffffff', c.PrimaryDarkColor), d.onPrimaryDark],
+             [contrast(c.TextColor, c.AccentColor), d.onAccent],
+             [contrast(c.TextColor, '#ffffff'), d.text],
+             [contrast(c.PriceColor, '#ffffff'), d.price]].forEach(function (pair) {
+                if (pair[0] < 4.5) issues.push(pair[1] + ' (' + pair[0].toFixed(1) + ':1)');
+            });
+
+            contrastBox.textContent = '';
+            if (!issues.length) {
+                contrastBox.className = 'tc-contrast text-success';
+                contrastBox.textContent = d.ok;
+                return;
+            }
+            contrastBox.className = 'tc-contrast text-warning';
+            var strong = document.createElement('strong');
+            strong.textContent = d.warning;
+            var list = document.createElement('ul');
+            issues.forEach(function (text) { var li = document.createElement('li'); li.textContent = text; list.appendChild(li); });
+            contrastBox.appendChild(strong);
+            contrastBox.appendChild(list);
+        }
+
+        rows.forEach(function (row) {
+            var field = row.getAttribute('data-tc-field');
+            var picker = row.querySelector('.tc-color__picker');
+            var hex = row.querySelector('.tc-color__hex');
+            var sync = function () {
+                var v = normalize(hex.value);
+                picker.value = hexRe.test(v) ? v : defaults[field];
+                picker.disabled = hex.disabled;
+            };
+            sync();
+            picker.addEventListener('input', function () { hex.value = picker.value; update(); });
+            hex.addEventListener('input', function () { sync(); update(); });
+            hex.addEventListener('blur', function () { var v = normalize(hex.value); if (hexRe.test(v)) hex.value = v; });
+            //the store override checkbox enables/disables the text box; keep the picker in step
+            new MutationObserver(sync).observe(hex, { attributes: true, attributeFilter: ['disabled'] });
+        });
+
+        presetsHost.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-tc-preset]');
+            if (!btn) return;
+            var colors = presets[btn.getAttribute('data-tc-preset')];
+            rows.forEach(function (row) {
+                var hex = row.querySelector('.tc-color__hex');
+                if (hex.disabled) return;
+                hex.value = colors[row.getAttribute('data-tc-field')];
+                hex.dispatchEvent(new Event('input'));
+            });
+        });
+
+        update();
+    })();
+</script>

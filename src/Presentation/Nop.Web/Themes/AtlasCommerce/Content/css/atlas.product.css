@@ -28,7 +28,7 @@
   width: 32%;
 }
 
-/* Minimum qty notification — Walmart-style banner */
+/* Minimum qty notification — soft banner */
 .atlas-product-page .min-qty-notification {
   background: #fff8e1;
   border: 1px solid #f5d273;
@@ -47,7 +47,7 @@
 }
 
 /* "Pickup" availability styling — lean on DefaultClean's .availability but
-   emulate Walmart's greener stock indicator. */
+   use the brand's green stock indicator. */
 .atlas-product-page .availability .stock {
   background: var(--atlas-success);
 }

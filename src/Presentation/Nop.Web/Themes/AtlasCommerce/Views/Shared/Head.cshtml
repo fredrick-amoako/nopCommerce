@@ -22,6 +22,9 @@
     //   4. atlas.rtl.css            (RTL adjustments, when applicable)
     //   5. atlas.product.css        (PDP layout, highest priority)
     // …so we call them in REVERSE order below.
+    // atlas.skin.css — storefront skin (header, nav pills, tiles, buy box, footer).
+    // Called FIRST so it lands LAST in the bundle = highest cascade priority.
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/atlas.skin.css");
     NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/atlas.product.css");
     if (supportRtl)
     {
@@ -44,4 +47,9 @@
     // jQuery and public.ajaxcart.js, so it can reference them directly. The
     // defensive retry inside atlas.js remains as a safety net for edge cases.
     NopHtml.AddScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/atlas.js");
+    NopHtml.AddScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/atlas.skin.js");
 }
+@* Figtree — the storefront typeface. *@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@@400;500;600;700;800&display=swap" />

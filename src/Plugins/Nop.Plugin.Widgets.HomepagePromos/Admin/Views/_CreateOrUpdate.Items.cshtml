@@ -1,0 +1,74 @@
+@model PromoSectionModel
+
+@{
+    var type = (PromoSectionType)Model.SectionTypeId;
+}
+
+<div class="card-body">
+    @if (Model.Id == 0)
+    {
+        <p>@T("Plugins.Widgets.HomepagePromos.Section.Items.SaveFirst")</p>
+    }
+    else if (!Model.UsesItems)
+    {
+        <p>@T("Plugins.Widgets.HomepagePromos.Section.Items.NotUsed")</p>
+    }
+    else
+    {
+        if (type == PromoSectionType.EventBanner)
+        {
+            <p class="text-muted">@T("Plugins.Widgets.HomepagePromos.Section.Items.EventBannerHint")</p>
+        }
+        else if (type == PromoSectionType.MainBanner)
+        {
+            <p class="text-muted">@T("Plugins.Widgets.HomepagePromos.Section.Items.MainBannerHint")</p>
+        }
+
+        @await Html.PartialAsync("Table", new DataTablesModel
+        {
+            Name = "promo-items-grid",
+            UrlRead = new DataUrl("Items", "HomepagePromosAdmin", new RouteValueDictionary { [nameof(PromoItemSearchModel.SectionId)] = Model.PromoItemSearchModel.SectionId }),
+            UrlDelete = new DataUrl("ItemDelete", "HomepagePromosAdmin", null),
+            Length = Model.PromoItemSearchModel.PageSize,
+            LengthMenu = Model.PromoItemSearchModel.AvailablePageSizes,
+            Ordering = false,
+            ColumnCollection = new List<ColumnProperty>
+            {
+                new ColumnProperty(nameof(PromoItemModel.PictureThumbnailUrl)) { Title = T("Plugins.Widgets.HomepagePromos.Item.Fields.PictureId").Text, Width = "100", Render = new RenderPicture(width: 75) },
+                new ColumnProperty(nameof(PromoItemModel.Title)) { Title = T("Plugins.Widgets.HomepagePromos.Item.Fields.Title").Text },
+                new ColumnProperty(nameof(PromoItemModel.LinkSummary)) { Title = T("Plugins.Widgets.HomepagePromos.Item.Fields.Link").Text },
+                new ColumnProperty(nameof(PromoItemModel.Theme)) { Title = T("Plugins.Widgets.HomepagePromos.Item.Fields.Theme").Text, Width = "120", Render = new RenderCustom("renderPromoTheme"), Visible = type != PromoSectionType.MainBanner },
+                new ColumnProperty(nameof(PromoItemModel.DisplayOrder)) { Title = T("Plugins.Widgets.HomepagePromos.Item.Fields.DisplayOrder").Text, Width = "80", ClassName = NopColumnClassDefaults.CenterAll },
+                new ColumnProperty(nameof(PromoItemModel.Id)) { Title = T("Admin.Common.Edit").Text, Width = "100", ClassName = NopColumnClassDefaults.Button, Render = new RenderCustom("renderPromoItemEdit") },
+                new ColumnProperty(nameof(PromoItemModel.Id)) { Title = T("Admin.Common.Delete").Text, Width = "100", ClassName = NopColumnClassDefaults.Button, Render = new RenderButtonRemove(T("Admin.Common.Delete").Text) }
+            }
+        })
+
+        <button type="button" class="btn btn-primary" onclick="OpenWindow('@Html.Raw(Url.Action("ItemCreatePopup", "HomepagePromosAdmin", new { sectionId = Model.Id, btnId = "btnRefreshPromoItems", formId = "promo-section-form" }))', 900, 760, true); return false;">
+            <i class="fas fa-square-plus"></i>
+            @T("Plugins.Widgets.HomepagePromos.Item.AddNew")
+        </button>
+        <button type="submit" id="btnRefreshPromoItems" name="btnRefreshPromoItems" style="display: none"></button>
+
+        <script>
+            var promoThemeColours = { blue: '#0053e2', navy: '#001e60', yellow: '#ffc220', sky: '#e9f1fe', mint: '#e3f4ea', blush: '#fbe7ee', light: '#f4f4f5' };
+
+            function renderPromoTheme(data) {
+                var colour = promoThemeColours[data] || '#f4f4f5';
+                return '<span style="display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid #ccc;border-radius:3px;background:' + colour + '"></span>' + (data || '');
+            }
+
+            function renderPromoItemEdit(data) {
+                var url = '@Url.Content("~/Admin/HomepagePromosAdmin/ItemEditPopup/")' + data + '?btnId=btnRefreshPromoItems&formId=promo-section-form';
+                return '<button type="button" class="btn btn-default" onclick="OpenWindow(\'' + url + '\', 900, 760, true); return false;"><i class="fas fa-pencil"></i>@T("Admin.Common.Edit").Text</button>';
+            }
+
+            $(function () {
+                $('#btnRefreshPromoItems').on('click', function () {
+                    $('#promo-items-grid').DataTable().ajax.reload();
+                    return false;
+                });
+            });
+        </script>
+    }
+</div>

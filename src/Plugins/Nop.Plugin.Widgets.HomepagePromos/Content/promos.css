@@ -1,0 +1,335 @@
+/* =====================================================================
+   Homepage promotions plugin — storefront styles
+   Hero carousel, event banner, deal / category shelves, promo tiles and
+   ad banners. Colours read the AtlasCommerce theme tokens (--ac-*) and fall
+   back to built-in values under any other theme.
+   ===================================================================== */
+
+/* ---------- Colour themes shared by every promo card ---------- */
+.ac-theme-blue   { --promo-bg: var(--ac-blue, #0053e2);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-blue-dark, #002e99); }
+.ac-theme-navy   { --promo-bg: var(--ac-navy, #001e60);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-navy, #001e60); }
+.ac-theme-yellow { --promo-bg: var(--ac-yellow, #ffc220);    --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-navy, #001e60);  --promo-cta-ink: #fff; }
+.ac-theme-sky    { --promo-bg: var(--ac-blue-tint, #e9f1fe); --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-blue, #0053e2);  --promo-cta-ink: #fff; }
+.ac-theme-mint   { --promo-bg: #e3f4ea;             --promo-ink: #0f3d24;         --promo-cta-bg: #0f3d24;         --promo-cta-ink: #fff; }
+.ac-theme-blush  { --promo-bg: #fbe7ee;             --promo-ink: #5a1530;         --promo-cta-bg: #5a1530;         --promo-cta-ink: #fff; }
+.ac-theme-light  { --promo-bg: #f4f4f5;             --promo-ink: var(--ac-ink, #2e2f32);   --promo-cta-bg: var(--ac-ink, #2e2f32);   --promo-cta-ink: #fff; }
+
+/* Home page sections stack with one consistent rhythm. */
+.home-page .page-body > section.ac-banner,
+.home-page .page-body > section.ac-hero,
+.home-page .page-body > section.ac-event,
+.home-page .page-body > section.ac-shelf,
+.home-page .page-body > section.ac-mosaic-section,
+.home-page .page-body > a.ac-promo--banner { margin: 0 0 32px; }
+/* The main banner usually opens the page; keep it off the category bar.
+   Vertical margins collapse, so mid-page it still gets the usual 32px. */
+.home-page .page-body > section.ac-banner { margin-top: 16px; }
+
+/* ---------- Generic promo card ---------- */
+.ac-promo {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--promo-bg);
+  color: var(--promo-ink);
+  text-align: left;
+  text-decoration: none !important;
+  isolation: isolate;
+}
+.ac-promo:hover .ac-promo__cta { text-decoration: underline; }
+.ac-promo:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: 3px; }
+.ac-promo__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ac-promo__eyebrow { font-size: 14px; font-weight: 700; }
+.ac-promo__title { font-size: 20px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.ac-promo__text { font-size: 14px; line-height: 1.4; opacity: .9; }
+.ac-promo__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 1000px;
+  background: var(--promo-cta-bg);
+  color: var(--promo-cta-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ac-promo__img {
+  position: absolute;
+  z-index: 0;
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
+.ac-promo__label {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .85);
+  color: var(--ac-ink-3, #515357);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+/* Savings badge: small prefix over a big number. */
+.ac-promo__badge {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  padding: 8px 14px 6px;
+  border-radius: 12px;
+  background: var(--ac-yellow, #ffc220);
+  color: var(--ac-navy, #001e60);
+  line-height: 1;
+  box-shadow: var(--ac-shadow-btn, 0 1px 2px 1px rgba(0, 0, 0, 0.15));
+}
+.ac-theme-yellow .ac-promo__badge { background: #fff; }
+.ac-promo__badge-prefix { font-size: 12px; font-weight: 700; }
+.ac-promo__badge-value { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+.ac-promo__badge-value small { font-size: 16px; font-weight: 800; margin-left: 1px; }
+
+/* ---------- Horizontal scroller (hero + shelves) ---------- */
+.ac-scroller { position: relative; }
+.ac-scroller__track {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 2px;            /* room for focus rings */
+}
+.ac-scroller__track::-webkit-scrollbar { display: none; }
+.ac-scroller__track > * { scroll-snap-align: start; }
+.ac-scroller__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ac-ink, #2e2f32);
+  box-shadow: var(--ac-shadow-pop, 0 4px 16px rgba(0, 0, 0, 0.16));
+  cursor: pointer;
+}
+.ac-scroller__btn[hidden] { display: none; }
+.ac-scroller__btn:hover { background: var(--ac-bg-soft, #f2f8fd); }
+.ac-scroller__btn--prev { left: -12px; }
+.ac-scroller__btn--next { right: -12px; }
+@media (hover: none) { .ac-scroller__btn { display: none !important; } }
+
+/* ---------- Main banner (uploaded images) ----------
+   Same card language as the hero carousel: 16px corners, white round arrows,
+   brand-coloured active dot. Every slide has one fixed shape (16:5, the
+   recommended 1600 x 500 upload) so any image fills it the same way. */
+.ac-banner { position: relative; }
+.ac-banner .ac-scroller__track { grid-auto-columns: 100%; gap: 0; padding: 0; border-radius: 16px; }
+.ac-banner__slide {
+  position: relative;
+  aspect-ratio: 16 / 5;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ac-blue-tint, #e9f1fe);
+}
+.ac-banner__link,
+.ac-banner picture { display: block; width: 100%; height: 100%; }
+.ac-banner__link:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: -3px; border-radius: 16px; }
+.ac-banner__img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
+.ac-banner .ac-scroller__btn--prev { left: 16px; }
+.ac-banner .ac-scroller__btn--next { right: 16px; }
+
+/* Dots and pause sit on a small white pill over the bottom edge. */
+.ac-banner__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 1000px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: var(--ac-shadow-btn, 0 1px 2px 1px rgba(0, 0, 0, 0.15));
+  transform: translateX(-50%);
+}
+.ac-banner__dots { display: flex; align-items: center; gap: 6px; }
+.ac-banner__dot,
+.ac-banner__toggle { display: grid; place-items: center; padding: 0; border: 0; cursor: pointer; }
+.ac-banner__dot { width: 8px; height: 8px; border-radius: 4px; background: var(--ac-line-strong, #babbbe); transition: width .2s, background-color .2s; }
+.ac-banner__dot:hover { background: var(--ac-mute, #74767c); }
+.ac-banner__dot[aria-current="true"] { width: 20px; background: var(--ac-blue, #0053e2); }
+.ac-banner__toggle { width: 24px; height: 24px; border-radius: 50%; background: transparent; color: var(--ac-ink, #2e2f32); }
+.ac-banner__toggle:hover { background: var(--ac-bg-soft, #f2f8fd); }
+.ac-banner__icon-play,
+.ac-banner.is-paused .ac-banner__icon-pause { display: none; }
+.ac-banner.is-paused .ac-banner__icon-play { display: block; }
+.ac-banner__dot:focus-visible,
+.ac-banner__toggle:focus-visible { outline: 2px solid var(--ac-blue, #0053e2); outline-offset: 2px; }
+
+@media (max-width: 767px) {
+  .ac-banner--mobile-art .ac-banner__slide { aspect-ratio: 4 / 3; }
+  .ac-banner .ac-scroller__track,
+  .ac-banner__slide,
+  .ac-banner__link { border-radius: 12px; }
+  /* the banner is short on phones, so the controls move below it rather than cover the picture */
+  .ac-banner__controls { position: static; width: fit-content; margin: 8px auto 0; padding: 0; background: none; box-shadow: none; transform: none; }
+}
+@media (hover: none) { .ac-banner .ac-scroller__btn { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ac-banner__dot { transition: none; } }
+
+/* ---------- Hero carousel ---------- */
+.ac-hero .ac-scroller__track { grid-auto-columns: calc((100% - 16px) / 2.15); }
+.ac-promo--hero { min-height: 420px; padding: 28px 24px; }
+.ac-promo--hero .ac-promo__title { max-width: 16ch; font-size: 32px; }
+.ac-promo--hero .ac-promo__img { right: 20px; bottom: 20px; width: min(58%, 340px); }
+@media (max-width: 1000px) {
+  .ac-hero .ac-scroller__track { grid-auto-columns: 82%; }
+  .ac-promo--hero { min-height: 360px; }
+  .ac-promo--hero .ac-promo__title { font-size: 26px; }
+}
+@media (max-width: 480px) {
+  .ac-hero .ac-scroller__track { grid-auto-columns: 88%; gap: 12px; }
+  .ac-promo--hero { min-height: 320px; padding: 20px 18px; }
+  .ac-promo--hero .ac-promo__title { font-size: 22px; }
+  .ac-promo__badge { left: 18px; bottom: 18px; }
+  .ac-promo__badge-value { font-size: 28px; }
+}
+
+/* ---------- Event banner ---------- */
+.ac-event { text-align: left; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 12px; }
+.ac-event__main,
+.ac-event__next {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 96px;
+  padding: 16px 24px;
+  border-radius: 16px;
+  text-decoration: none !important;
+}
+.ac-event__main { background: var(--ac-blue-dark, #002e99); color: #fff; }
+.ac-event__next { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; background: var(--ac-blue, #0053e2); color: #fff; }
+.ac-event__badge {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ac-yellow, #ffc220);
+  color: var(--ac-navy, #001e60);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.ac-event__copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
+.ac-event__eyebrow { font-size: 13px; font-weight: 700; opacity: .9; }
+.ac-event__title { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.ac-event__cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 1000px;
+  background: #fff;
+  color: var(--ac-blue-dark, #002e99);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ac-event__main:hover .ac-event__cta,
+.ac-event__next:hover .ac-event__title { text-decoration: underline; }
+@media (max-width: 768px) {
+  .ac-event { grid-template-columns: 1fr; }
+  .ac-event__main { flex-wrap: wrap; gap: 12px 16px; }
+  .ac-event__title { font-size: 18px; }
+}
+
+/* ---------- Product shelves ---------- */
+.ac-shelf__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+.ac-shelf__title { margin: 0; color: var(--ac-ink, #2e2f32); font-size: 20px; font-weight: 700; line-height: 1.25; text-align: left; }
+.ac-mosaic-section > .ac-shelf__title { margin: 0 0 12px; }
+.ac-shelf__subtitle { margin: 2px 0 0; color: var(--ac-ink-3, #515357); font-size: 14px; }
+.ac-shelf__all { flex: 0 0 auto; color: var(--ac-ink, #2e2f32) !important; font-size: 14px; text-decoration: underline !important; }
+.ac-shelf .ac-scroller__track { grid-auto-columns: calc((100% - 5 * 16px) / 6); align-items: stretch; }
+/* Shelf items reuse the grid's .item-box class so the product card styles apply;
+   reset DefaultClean's floated percentage width and margins. */
+.ac-shelf .ac-scroller__item.item-box { float: none; width: auto !important; min-width: 0; margin: 0 !important; }
+.ac-shelf .ac-scroller__item > .product-item { height: 100%; margin: 0; }
+.ac-shelf .ac-scroller__btn { top: 38%; }
+@media (max-width: 1200px) { .ac-shelf .ac-scroller__track { grid-auto-columns: calc((100% - 3 * 16px) / 4); } }
+@media (max-width: 768px)  { .ac-shelf .ac-scroller__track { grid-auto-columns: calc((100% - 2 * 12px) / 2.4); gap: 12px; } }
+
+/* Deal shelf sits on a soft tinted band to stand out from the plain shelves. */
+.ac-shelf--deals { padding: 20px; border-radius: 16px; background: var(--ac-bg-soft, #f2f8fd); }
+.ac-shelf--deals .product-item { background: #fff; border-radius: 12px; }
+.ac-shelf--deals .ac-scroller__btn--prev { left: -8px; }
+.ac-shelf--deals .ac-scroller__btn--next { right: -8px; }
+@media (max-width: 480px) { .ac-shelf--deals { padding: 16px 12px; } }
+
+/* ---------- Promo mosaic ---------- */
+.ac-mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 220px;
+  gap: 16px;
+}
+.ac-promo--tile { padding: 20px; }
+.ac-promo--tile .ac-promo__img { right: 14px; bottom: 14px; width: 52%; }
+.ac-promo--lg { grid-column: span 2; grid-row: span 2; padding: 28px; }
+.ac-promo--lg .ac-promo__title { font-size: 28px; max-width: 14ch; }
+.ac-promo--lg .ac-promo__img { right: 24px; bottom: 24px; width: 64%; }
+@media (max-width: 1000px) {
+  .ac-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; }
+}
+@media (max-width: 480px) {
+  .ac-mosaic { gap: 12px; grid-auto-rows: 170px; }
+  .ac-promo--tile { padding: 16px; }
+  .ac-promo--tile .ac-promo__title { font-size: 17px; }
+  .ac-promo--lg .ac-promo__title { font-size: 22px; }
+}
+
+/* ---------- Sponsored banner ---------- */
+.ac-promo--banner { align-items: center; gap: 24px; min-height: 140px; padding: 24px 32px; padding-right: 24px; }
+.ac-promo--banner .ac-promo__copy { flex: 1 1 auto; max-width: 52%; }
+.ac-promo--banner .ac-promo__title { font-size: 24px; }
+.ac-promo--banner .ac-promo__img { right: 210px; top: 50%; width: 170px; transform: translateY(-50%) rotate(-3deg); }
+.ac-promo--banner > .ac-promo__cta { position: relative; z-index: 1; margin-left: auto; }
+@media (max-width: 768px) {
+  .ac-promo--banner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 20px; }
+  .ac-promo--banner .ac-promo__copy { max-width: 62%; }
+  .ac-promo--banner .ac-promo__title { font-size: 20px; }
+  .ac-promo--banner .ac-promo__img { right: 16px; top: 44px; width: 30%; transform: rotate(-3deg); }
+  .ac-promo--banner > .ac-promo__cta { margin-left: 0; }
+}
+
+/* ---------- Draft preview ribbon (admins only) ---------- */
+.ac-preview-ribbon {
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #5c4400;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}

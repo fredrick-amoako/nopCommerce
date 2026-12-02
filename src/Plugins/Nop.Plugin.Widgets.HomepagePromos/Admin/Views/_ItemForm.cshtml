@@ -1,0 +1,131 @@
+@model PromoItemModel
+
+@{
+    var type = Model.SectionType;
+    var isHero = type == PromoSectionType.HeroCarousel;
+    var isMosaic = type == PromoSectionType.PromoMosaic;
+    var isAd = type == PromoSectionType.AdBanner;
+    var isEvent = type == PromoSectionType.EventBanner;
+    var isMain = type == PromoSectionType.MainBanner;
+}
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+<input asp-for="SectionId" type="hidden" />
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <div class="cards-group">
+                <div class="card card-default card-popup">
+                    <div class="card-body">
+                        @if (isMain)
+                        {
+                            <p class="text-muted">@T("Plugins.Widgets.HomepagePromos.Item.MainBannerHint")</p>
+                        }
+                        @if (isAd || isEvent)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="Label" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="Label" /><span asp-validation-for="Label"></span></div>
+                            </div>
+                        }
+                        @if (!isMain)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="Eyebrow" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="Eyebrow" /><span asp-validation-for="Eyebrow"></span></div>
+                            </div>
+                        }
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Title" /></div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Title" asp-required="true" />
+                                @if (isMain)
+                                {
+                                    <small class="form-text text-muted">@T("Plugins.Widgets.HomepagePromos.Item.Fields.Title.MainBannerHint")</small>
+                                }
+                                <span asp-validation-for="Title"></span>
+                            </div>
+                        </div>
+                        @if (isMosaic || isAd)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="Text" /></div>
+                                <div class="col-md-9"><nop-textarea asp-for="Text" /><span asp-validation-for="Text"></span></div>
+                            </div>
+                        }
+                        @if (!isMain)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="CtaText" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="CtaText" /><span asp-validation-for="CtaText"></span></div>
+                            </div>
+                        }
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="CategoryId" /></div>
+                            <div class="col-md-9"><nop-select asp-for="CategoryId" asp-items="Model.AvailableCategories" /></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="Url" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="Url" /><span asp-validation-for="Url"></span></div>
+                        </div>
+                        @if (isMain)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="PictureId" /></div>
+                                <div class="col-md-9">
+                                    @* no asp-required here: its input-group wrapper squeezes the picture uploader *@
+                                    <nop-editor asp-for="PictureId" />
+                                    <small class="form-text text-muted">@T("Plugins.Widgets.HomepagePromos.Item.Fields.PictureId.MainBannerHint")</small>
+                                    <span asp-validation-for="PictureId"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="MobilePictureId" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="MobilePictureId" /></div>
+                            </div>
+                        }
+                        else if (!isEvent)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="PictureId" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="PictureId" /></div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="Theme" /></div>
+                                <div class="col-md-9"><nop-select asp-for="Theme" asp-items="Model.AvailableThemes" /></div>
+                            </div>
+                        }
+                        @if (isHero)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="BadgePrefix" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="BadgePrefix" /><span asp-validation-for="BadgePrefix"></span></div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="BadgeValue" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="BadgeValue" /><span asp-validation-for="BadgeValue"></span></div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="BadgeSuffix" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="BadgeSuffix" /><span asp-validation-for="BadgeSuffix"></span></div>
+                            </div>
+                        }
+                        @if (isMosaic)
+                        {
+                            <div class="form-group row">
+                                <div class="col-md-3"><nop-label asp-for="IsLarge" /></div>
+                                <div class="col-md-9"><nop-editor asp-for="IsLarge" /></div>
+                            </div>
+                        }
+                        <div class="form-group row">
+                            <div class="col-md-3"><nop-label asp-for="DisplayOrder" /></div>
+                            <div class="col-md-9"><nop-editor asp-for="DisplayOrder" /><span asp-validation-for="DisplayOrder"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,29 @@
+@* Atlas Commerce — masthead.
+   One blue row: logo | pill search | account cluster (selectors, wishlist, account, cart).
+   Replaces DefaultClean's three-row header (links bar / logo+search / menu bar). *@
+<header class="header ac-header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="ac-header__row">
+        <div class="header-logo ac-header__logo">
+            @await Component.InvokeAsync(typeof(LogoViewComponent))
+        </div>
+        <div role="search" class="search-box store-search-box ac-header__search">
+            @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+        </div>
+        <div class="ac-header__actions">
+            <div class="header-selectors-wrapper ac-header__selectors">
+                @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+            </div>
+            <div class="header-links-wrapper ac-header__links">
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>
