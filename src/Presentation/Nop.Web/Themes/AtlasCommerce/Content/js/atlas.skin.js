@@ -1,7 +1,8 @@
 /* Atlas Commerce — storefront skin helpers.
    1. Cart badge: AjaxCart writes "(3)" into .cart-qty; render it as a bare number badge.
    2. Cart total: mirror the flyout cart subtotal under the header cart icon.
-   3. Prices: split "GH₵1,299.00" into symbol / whole / cents so cents render superscript. */
+   3. Prices: split "GH₵1,299.00" into symbol / whole / cents so cents render superscript.
+   4. Catalog filters: collapsible groups, collapsed by default on phones/tablets. */
 (function (window, document) {
     'use strict';
 
@@ -105,7 +106,42 @@
             .observe(grid, { childList: true, subtree: true });
     }
 
+    /* ---------- 4. collapsible catalog filter groups ---------- */
+    // Each filter heading gets a real <button>. On phones/tablets the groups start
+    // collapsed (unless something in them is already selected) so the products
+    // aren't pushed below a screen of checkboxes.
+    function initFilterToggles() {
+        var filters = document.querySelectorAll('.product-filter');
+        if (!filters.length) return;
+        var compact = window.matchMedia && window.matchMedia('(max-width: 1000px)').matches;
+
+        Array.prototype.forEach.call(filters, function (filter, i) {
+            var title = filter.querySelector('.filter-title');
+            var content = filter.querySelector('.filter-content');
+            if (!title || !content || title.querySelector('.ac-filter-toggle')) return;
+            if (!content.id) content.id = 'ac-filter-content-' + i;
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ac-filter-toggle';
+            btn.setAttribute('aria-controls', content.id);
+            while (title.firstChild) btn.appendChild(title.firstChild);
+            title.appendChild(btn);
+            title.classList.add('ac-has-toggle');
+
+            function set(collapsed) {
+                filter.classList.toggle('ac-collapsed', collapsed);
+                btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+            set(compact && !content.querySelector('input:checked'));
+            btn.addEventListener('click', function () {
+                set(!filter.classList.contains('ac-collapsed'));
+            });
+        });
+    }
+
     onReady(function () {
+        initFilterToggles();
         watchCount('.header-links .cart-qty');
         watchFlyout();
         formatAllPrices();
