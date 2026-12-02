@@ -2500,3 +2500,81 @@ html body .block-poll .poll { padding: 8px 0 0; }
   .shopping-cart-page .common-buttons { justify-content: stretch; }
   .shopping-cart-page .common-buttons > * { flex: 1 1 auto; }
 }
+
+/* =====================================================================
+   14. CONTENT PAGES (topics: About us, FAQs, Shipping policy…)
+   A centred 780px reading column using the storefront type scale.
+   Pages are plain editor content (headings, paragraphs, lists); FAQ
+   entries written as <details>/<summary> render as tappable cards and
+   tables get light row lines.
+   ===================================================================== */
+.topic-page { max-width: 780px; margin: 0 auto; }
+.topic-page .page-title { margin: 8px 0 16px; }
+.topic-page .page-title h1 { font-size: 28px; line-height: 36px; }
+.topic-page .page-body { color: var(--ac-ink-2); font-size: 16px; line-height: 26px; text-align: left; }
+.topic-page .page-body > :first-child { margin-top: 0; }
+.topic-page .page-body p { margin: 0 0 16px; }
+/* DefaultClean justifies .topic-page p; follow the parent's alignment instead
+   (left on plain pages, centred inside a centred block) */
+.topic-page p { text-align: inherit; }
+/* a short opening paragraph reads as the page's lead */
+.topic-page .page-body p.lead { color: var(--ac-ink); font-size: 18px; line-height: 28px; }
+.topic-page .page-body h2 { margin: 32px 0 12px; color: var(--ac-ink); font-size: 20px; font-weight: 700; line-height: 28px; text-align: left; }
+.topic-page .page-body h3 { margin: 24px 0 8px; color: var(--ac-ink); font-size: 17px; font-weight: 700; line-height: 24px; }
+.topic-page .page-body ul,
+.topic-page .page-body ol { margin: 0 0 16px; padding-left: 22px; }
+.topic-page .page-body ul { list-style: disc; }
+.topic-page .page-body ol { list-style: decimal; }
+.topic-page .page-body li { margin: 0 0 6px; padding-left: 2px; list-style: inherit; } /* DefaultClean removes bullets on li */
+.topic-page .page-body strong { color: var(--ac-ink); }
+.topic-page .page-body a { color: var(--ac-blue-dark); text-decoration: underline; text-underline-offset: 2px; }
+.topic-page .page-body a:hover { color: var(--ac-navy); }
+
+/* FAQ entries written as <details> */
+.topic-page details { margin: 0 0 8px; border: 1px solid var(--ac-line); border-radius: 12px; background: #fff; }
+.topic-page details[open] { border-color: var(--ac-blue-line); background: var(--ac-bg-soft); }
+.topic-page summary {
+  position: relative;
+  display: block;
+  padding: 14px 48px 14px 16px;
+  border-radius: 12px;
+  color: var(--ac-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.topic-page summary::-webkit-details-marker { display: none; }
+.topic-page summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 9px;
+  height: 9px;
+  margin-top: -7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .15s;
+}
+.topic-page details[open] > summary::after { margin-top: -3px; transform: rotate(-135deg); }
+.topic-page summary:hover { color: var(--ac-blue-dark); }
+.topic-page summary:focus-visible { outline: 2px solid var(--ac-blue); outline-offset: 2px; }
+.topic-page .page-body details > :not(summary) { margin: 0; padding: 0 16px 16px; }
+.topic-page .page-body details > :not(summary) > :last-child { margin-bottom: 0; }
+
+/* Plain tables (e.g. delivery times) */
+.topic-page .page-body table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 15px; }
+.topic-page .page-body th,
+.topic-page .page-body td { padding: 12px 14px; border-bottom: 1px solid var(--ac-line); text-align: left; vertical-align: top; }
+.topic-page .page-body thead th { background: var(--ac-bg-soft); color: var(--ac-ink); font-weight: 700; }
+.topic-page .page-body tbody td:last-child { white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .topic-page .page-title h1 { font-size: 24px; line-height: 32px; }
+  .topic-page .page-body { font-size: 15px; line-height: 24px; }
+  .topic-page .page-body tbody td:last-child { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .topic-page summary::after { transition: none; } }
