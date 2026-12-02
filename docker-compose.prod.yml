@@ -21,7 +21,11 @@ services:
         condition: service_healthy
     volumes:
       - nopcommerce_app_data:/app/App_Data
-      - nopcommerce_plugins:/app/Plugins
+      # No volume for /app/Plugins: plugins are built from source into the image.
+      # A named volume is only filled from the image when first created, so it
+      # would keep serving the original plugin files and hide new or updated
+      # plugins on every later deploy. Which plugins are installed is stored in
+      # App_Data/plugins.json, which is persisted above.
       - nopcommerce_images:/app/wwwroot/images
       - nopcommerce_logs:/app/logs
     networks:
@@ -62,8 +66,6 @@ services:
 volumes:
   nopcommerce_app_data:
     name: nopcommerce_app_data
-  nopcommerce_plugins:
-    name: nopcommerce_plugins
   nopcommerce_images:
     name: nopcommerce_images
   nopcommerce_logs:
