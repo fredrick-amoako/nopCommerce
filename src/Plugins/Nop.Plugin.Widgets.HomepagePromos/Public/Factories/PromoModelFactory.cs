@@ -31,11 +31,13 @@ public class PromoModelFactory
     private readonly INopUrlHelper _nopUrlHelper;
     private readonly IPermissionService _permissionService;
     private readonly IPictureService _pictureService;
+    private readonly IPriceCalculationService _priceCalculationService;
     private readonly IProductModelFactory _productModelFactory;
     private readonly IProductService _productService;
     private readonly IStoreContext _storeContext;
     private readonly IStoreMappingService _storeMappingService;
     private readonly IUrlRecordService _urlRecordService;
+    private readonly IWorkContext _workContext;
     private readonly PromoPublishingService _publishingService;
 
     private readonly Dictionary<int, Category> _categoryCache = new();
@@ -52,11 +54,13 @@ public class PromoModelFactory
         INopUrlHelper nopUrlHelper,
         IPermissionService permissionService,
         IPictureService pictureService,
+        IPriceCalculationService priceCalculationService,
         IProductModelFactory productModelFactory,
         IProductService productService,
         IStoreContext storeContext,
         IStoreMappingService storeMappingService,
         IUrlRecordService urlRecordService,
+        IWorkContext workContext,
         PromoPublishingService publishingService)
     {
         _settings = settings;
@@ -67,17 +71,31 @@ public class PromoModelFactory
         _nopUrlHelper = nopUrlHelper;
         _permissionService = permissionService;
         _pictureService = pictureService;
+        _priceCalculationService = priceCalculationService;
         _productModelFactory = productModelFactory;
         _productService = productService;
         _storeContext = storeContext;
         _storeMappingService = storeMappingService;
         _urlRecordService = urlRecordService;
+        _workContext = workContext;
         _publishingService = publishingService;
     }
 
     #endregion
 
     #region Utilities
+
+    /// <summary>
+    /// Whether a discount (on the product, its categories or its manufacturer) lowers its price for the
+    /// current customer right now; the discount's start/end dates and requirements are checked by the price calculation
+    /// </summary>
+    private async Task<bool> HasActiveDiscountAsync(Product product)
+    {
+        var (priceWithoutDiscounts, finalPrice, _, _) = await _priceCalculationService.GetFinalPriceAsync(product,
+            await _workContext.GetCurrentCustomerAsync(), await _storeContext.GetCurrentStoreAsync());
+
+        return finalPrice < priceWithoutDiscounts;
+    }
 
     /// <summary>
     /// Admins can add ?promopreview=draft to the home page URL to see unpublished changes
@@ -196,11 +214,19 @@ public class PromoModelFactory
         switch (section.SectionType)
         {
             case PromoSectionType.DealShelf:
-                //deals are products with a crossed-out old price above the current price
+                //deals are products with a crossed-out old price above the current price,
+                //or with a product discount (Promotions > Discounts) that is active right now
                 var candidates = await _productService.SearchProductsAsync(pageSize: 200, storeId: storeId,
                     visibleIndividuallyOnly: true, orderBy: ProductSortingEnum.CreatedOn);
-                block.Products = (await _productModelFactory.PrepareProductOverviewModelsAsync(
-                    candidates.Where(p => p.OldPrice > p.Price).Take(max))).ToList();
+                var deals = new List<Product>();
+                foreach (var product in candidates)
+                {
+                    if (deals.Count >= max)
+                        break;
+                    if (product.OldPrice > product.Price || await HasActiveDiscountAsync(product))
+                        deals.Add(product);
+                }
+                block.Products = (await _productModelFactory.PrepareProductOverviewModelsAsync(deals)).ToList();
                 return block.Products.Any() ? block : null;
 
             case PromoSectionType.CategoryShelf:
