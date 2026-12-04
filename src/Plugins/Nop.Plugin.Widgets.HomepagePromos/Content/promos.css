@@ -40,6 +40,8 @@
   text-decoration: none !important;
   isolation: isolate;
 }
+/* the theme's a:visited colour outranks .ac-promo and turned the text of visited cards navy */
+.ac-promo:visited { color: var(--promo-ink); }
 .ac-promo:hover .ac-promo__cta { text-decoration: underline; }
 .ac-promo:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: 3px; }
 .ac-promo__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -262,6 +264,8 @@
 }
 /* the yellow badge would vanish on a yellow card */
 .ac-theme-yellow .ac-event__badge { background: var(--ac-navy, #001e60); color: #fff; }
+.ac-event__main:visited { color: var(--promo-ink, #fff); }
+.ac-event__next:visited { color: var(--promo-ink, #fff); }
 .ac-event__main:hover .ac-event__cta,
 .ac-event__next:hover .ac-event__title { text-decoration: underline; }
 @media (max-width: 768px) {
