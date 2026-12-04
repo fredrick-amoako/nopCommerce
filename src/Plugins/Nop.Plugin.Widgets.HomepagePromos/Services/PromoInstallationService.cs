@@ -81,8 +81,8 @@ public class PromoInstallationService
             new PromoItem { Eyebrow = "Little luxuries", Title = "Jewelry they'll treasure", CtaText = "Shop jewelry", CategoryId = Cat("Jewelry"), Theme = "blush" });
 
         await AddAsync(new PromoSection { Name = "Weekend sale banner", SectionType = PromoSectionType.EventBanner, WidgetZone = top, DisplayOrder = 20 },
-            new PromoItem { Label = "Weekend Sale", Eyebrow = "Ends Sunday at midnight", Title = "Big savings across the store", CtaText = "Shop the sale", Url = "/newproducts" },
-            new PromoItem { Eyebrow = "Coming up next", Title = "Gift guide drops Monday", CategoryId = Cat("Gift Cards") });
+            new PromoItem { Label = "Weekend Sale", Eyebrow = "Ends Sunday at midnight", Title = "Big savings across the store", CtaText = "Shop the sale", Url = "/newproducts", Theme = "bright" },
+            new PromoItem { Eyebrow = "Coming up next", Title = "Gift guide drops Monday", CategoryId = Cat("Gift Cards"), Theme = "yellow" });
 
         await AddAsync(new PromoSection { Name = "Today's deals", SectionType = PromoSectionType.DealShelf, WidgetZone = middle, DisplayOrder = 10, Title = "Today's deals", Subtitle = "Limited-time prices on popular picks.", ViewAllUrl = "/newproducts" });
 
@@ -135,8 +135,8 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.Section.Info"] = "Section settings",
             ["Plugins.Widgets.HomepagePromos.Section.Items"] = "Cards",
             ["Plugins.Widgets.HomepagePromos.Section.Items.SaveFirst"] = "Save the section before adding cards.",
-            ["Plugins.Widgets.HomepagePromos.Section.Items.NotUsed"] = "This section type fills itself with products, so it has no cards.",
-            ["Plugins.Widgets.HomepagePromos.Section.Items.EventBannerHint"] = "The first card is the main banner; the second (optional) is the smaller \"coming next\" card.",
+            ["Plugins.Widgets.HomepagePromos.Section.Items.NotUsed"] = "This section type fills itself automatically (with products or reviews), so it has no cards.",
+            ["Plugins.Widgets.HomepagePromos.Section.Items.EventBannerHint"] = "The first card is the main banner; the second (optional) is the smaller \"coming next\" card. Pick each card's colour separately.",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.Name"] = "Name",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.Name.Hint"] = "A name to find this section in the admin area. Customers don't see it.",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.Name.Required"] = "Name is required.",
@@ -152,7 +152,7 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.Section.Fields.CategoryId.Hint"] = "The category whose products fill this shelf.",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.CategoryId.Required"] = "Choose a category for a category shelf.",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.MaxProducts"] = "Maximum products",
-            ["Plugins.Widgets.HomepagePromos.Section.Fields.MaxProducts.Hint"] = "The most products the shelf shows.",
+            ["Plugins.Widgets.HomepagePromos.Section.Fields.MaxProducts.Hint"] = "The most products the shelf shows (for customer reviews: the most reviews).",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.WidgetZone"] = "Position on page",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.WidgetZone.Hint"] = "Where on the home page the section appears.",
             ["Plugins.Widgets.HomepagePromos.Section.Fields.DisplayOrder"] = "Display order",
@@ -187,7 +187,7 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.Item.Fields.PictureId"] = "Picture",
             ["Plugins.Widgets.HomepagePromos.Item.Fields.PictureId.Hint"] = "Optional. Uses the category picture when empty.",
             ["Plugins.Widgets.HomepagePromos.Item.Fields.Theme"] = "Colour",
-            ["Plugins.Widgets.HomepagePromos.Item.Fields.Theme.Hint"] = "Background colour of the card.",
+            ["Plugins.Widgets.HomepagePromos.Item.Fields.Theme.Hint"] = "Background colour of the card. \"Store colour\", \"Store dark\" and \"Store tint\" follow Theme colors, so they change when the store's colours change; the others always stay the same.",
             ["Plugins.Widgets.HomepagePromos.Item.Fields.BadgePrefix"] = "Badge small text",
             ["Plugins.Widgets.HomepagePromos.Item.Fields.BadgePrefix.Hint"] = "Small text on the savings badge, e.g. \"Save up to\".",
             ["Plugins.Widgets.HomepagePromos.Item.Fields.BadgeValue"] = "Badge value",
@@ -234,15 +234,19 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.SectionType.CategoryShelf"] = "Category shelf",
             ["Plugins.Widgets.HomepagePromos.SectionType.PromoMosaic"] = "Promo tiles",
             ["Plugins.Widgets.HomepagePromos.SectionType.AdBanner"] = "Ad banner",
+            ["Plugins.Widgets.HomepagePromos.SectionType.CustomerReviews"] = "Customer reviews (approved 4-5 star product reviews)",
+            ["Plugins.Widgets.HomepagePromos.Reviews.DefaultTitle"] = "What our customers say",
+            ["Plugins.Widgets.HomepagePromos.Reviews.Rating"] = "Rated {0} out of 5",
             ["Plugins.Widgets.HomepagePromos.Zone.home_page_top"] = "Top of page",
             ["Plugins.Widgets.HomepagePromos.Zone.home_page_before_categories"] = "Before category circles",
             ["Plugins.Widgets.HomepagePromos.Zone.home_page_before_products"] = "After category circles",
             ["Plugins.Widgets.HomepagePromos.Zone.home_page_before_best_sellers"] = "Before best sellers",
             ["Plugins.Widgets.HomepagePromos.Zone.home_page_bottom"] = "Bottom of page",
-            ["Plugins.Widgets.HomepagePromos.Theme.blue"] = "Blue",
-            ["Plugins.Widgets.HomepagePromos.Theme.navy"] = "Navy",
+            ["Plugins.Widgets.HomepagePromos.Theme.blue"] = "Store colour (from Theme colors)",
+            ["Plugins.Widgets.HomepagePromos.Theme.bright"] = "Bright blue (always)",
+            ["Plugins.Widgets.HomepagePromos.Theme.navy"] = "Store dark (Theme colors headings)",
             ["Plugins.Widgets.HomepagePromos.Theme.yellow"] = "Yellow",
-            ["Plugins.Widgets.HomepagePromos.Theme.sky"] = "Sky",
+            ["Plugins.Widgets.HomepagePromos.Theme.sky"] = "Store tint (pale Theme colors)",
             ["Plugins.Widgets.HomepagePromos.Theme.mint"] = "Mint",
             ["Plugins.Widgets.HomepagePromos.Theme.blush"] = "Blush",
             ["Plugins.Widgets.HomepagePromos.Theme.light"] = "Light grey",

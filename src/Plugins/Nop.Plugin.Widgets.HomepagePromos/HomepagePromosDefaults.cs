@@ -41,9 +41,15 @@ public static class HomepagePromosDefaults
     ];
 
     /// <summary>
-    /// Gets the colour themes the storefront stylesheet defines
+    /// Gets the colour themes the storefront stylesheet defines. "blue", "navy" and "sky" follow the store's
+    /// theme colours; "bright" is a fixed bright blue that stays the same whatever those are set to.
     /// </summary>
-    public static IReadOnlyList<string> Themes { get; } = ["blue", "navy", "yellow", "sky", "mint", "blush", "light"];
+    public static IReadOnlyList<string> Themes { get; } = ["blue", "bright", "navy", "yellow", "sky", "mint", "blush", "light"];
+
+    /// <summary>
+    /// Gets the lowest star rating a review needs to appear in a customer reviews section
+    /// </summary>
+    public static int MinimumReviewRating => 4;
 
     #region Routes
 

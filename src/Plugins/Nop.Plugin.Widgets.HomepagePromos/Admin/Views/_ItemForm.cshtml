@@ -92,6 +92,9 @@
                                 <div class="col-md-3"><nop-label asp-for="PictureId" /></div>
                                 <div class="col-md-9"><nop-editor asp-for="PictureId" /></div>
                             </div>
+                        }
+                        @if (!isMain)
+                        {
                             <div class="form-group row">
                                 <div class="col-md-3"><nop-label asp-for="Theme" /></div>
                                 <div class="col-md-9"><nop-select asp-for="Theme" asp-items="Model.AvailableThemes" /></div>

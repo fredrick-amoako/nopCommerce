@@ -1,0 +1,47 @@
+@model PromoBlockModel
+
+@{
+    var title = string.IsNullOrWhiteSpace(Model.Title) ? T("Plugins.Widgets.HomepagePromos.Reviews.DefaultTitle").Text : Model.Title;
+}
+
+<section class="ac-reviews-section" aria-label="@title" data-ac-scroller>
+    <header class="ac-shelf__head">
+        <div>
+            <h2 class="ac-shelf__title">@title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <p class="ac-shelf__subtitle">@Model.Subtitle</p>
+            }
+        </div>
+    </header>
+    <div class="ac-scroller">
+        <ul class="ac-scroller__track ac-reviews">
+            @foreach (var review in Model.Reviews)
+            {
+                var text = review.Text.Length > 260 ? review.Text[..257].TrimEnd() + "…" : review.Text;
+                <li class="ac-review">
+                    <span class="ac-review__stars" role="img" aria-label="@T("Plugins.Widgets.HomepagePromos.Reviews.Rating", review.Rating)">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <span class="@(i <= review.Rating ? "is-on" : null)" aria-hidden="true">★</span>
+                        }
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(review.Title))
+                    {
+                        <strong class="ac-review__title">@review.Title</strong>
+                    }
+                    <p class="ac-review__text">@text</p>
+                    <span class="ac-review__meta">
+                        @if (!string.IsNullOrWhiteSpace(review.CustomerName))
+                        {
+                            <span class="ac-review__name">@review.CustomerName</span>
+                        }
+                        <span class="ac-review__date">@review.Date</span>
+                    </span>
+                    <a class="ac-review__product" href="@review.ProductUrl">@review.ProductName</a>
+                </li>
+            }
+        </ul>
+        @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_ScrollerArrows.cshtml")
+    </div>
+</section>

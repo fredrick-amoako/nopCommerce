@@ -7,6 +7,8 @@
 
 /* ---------- Colour themes shared by every promo card ---------- */
 .ac-theme-blue   { --promo-bg: var(--ac-blue, #0053e2);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-blue-dark, #002e99); }
+/* fixed bright blue: unlike blue/navy/sky it ignores the store's theme colours */
+.ac-theme-bright { --promo-bg: #0053e2;               --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: #002e99; }
 .ac-theme-navy   { --promo-bg: var(--ac-navy, #001e60);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-navy, #001e60); }
 .ac-theme-yellow { --promo-bg: var(--ac-yellow, #ffc220);    --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-navy, #001e60);  --promo-cta-ink: #fff; }
 .ac-theme-sky    { --promo-bg: var(--ac-blue-tint, #e9f1fe); --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-blue, #0053e2);  --promo-cta-ink: #fff; }
@@ -20,6 +22,7 @@
 .home-page .page-body > section.ac-event,
 .home-page .page-body > section.ac-shelf,
 .home-page .page-body > section.ac-mosaic-section,
+.home-page .page-body > section.ac-reviews-section,
 .home-page .page-body > a.ac-promo--banner { margin: 0 0 32px; }
 /* The main banner usually opens the page; keep it off the category bar.
    Vertical margins collapse, so mid-page it still gets the usual 32px. */
@@ -37,6 +40,8 @@
   text-decoration: none !important;
   isolation: isolate;
 }
+/* the theme's a:visited colour outranks .ac-promo and turned the text of visited cards navy */
+.ac-promo:visited { color: var(--promo-ink); }
 .ac-promo:hover .ac-promo__cta { text-decoration: underline; }
 .ac-promo:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: 3px; }
 .ac-promo__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -227,8 +232,9 @@
   border-radius: 16px;
   text-decoration: none !important;
 }
-.ac-event__main { background: var(--ac-blue-dark, #002e99); color: #fff; }
-.ac-event__next { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; background: var(--ac-blue, #0053e2); color: #fff; }
+/* each card takes the colour picked for it in the admin area; without one it follows the theme colours */
+.ac-event__main { background: var(--promo-bg, var(--ac-blue-dark, #002e99)); color: var(--promo-ink, #fff); }
+.ac-event__next { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; background: var(--promo-bg, var(--ac-blue, #0053e2)); color: var(--promo-ink, #fff); }
 .ac-event__badge {
   flex: 0 0 auto;
   padding: 10px 14px;
@@ -251,11 +257,15 @@
   min-height: 36px;
   padding: 0 16px;
   border-radius: 1000px;
-  background: #fff;
-  color: var(--ac-blue-dark, #002e99);
+  background: var(--promo-cta-bg, #fff);
+  color: var(--promo-cta-ink, var(--ac-blue-dark, #002e99));
   font-size: 14px;
   font-weight: 700;
 }
+/* the yellow badge would vanish on a yellow card */
+.ac-theme-yellow .ac-event__badge { background: var(--ac-navy, #001e60); color: #fff; }
+.ac-event__main:visited { color: var(--promo-ink, #fff); }
+.ac-event__next:visited { color: var(--promo-ink, #fff); }
 .ac-event__main:hover .ac-event__cta,
 .ac-event__next:hover .ac-event__title { text-decoration: underline; }
 @media (max-width: 768px) {
@@ -343,3 +353,27 @@
   font-weight: 700;
   text-align: center;
 }
+
+/* ---------- Customer reviews ---------- */
+.ac-reviews { margin: 0; padding: 0; list-style: none; grid-auto-columns: calc((100% - 3 * 16px) / 4); align-items: stretch; }
+.ac-review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--ac-line, #e3e4e5);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+}
+.ac-review__stars { color: var(--ac-line-strong, #babbbe); font-size: 18px; letter-spacing: 2px; line-height: 1; }
+.ac-review__stars .is-on { color: var(--ac-yellow, #ffc220); }
+.ac-review__title { color: var(--ac-ink, #2e2f32); font-size: 16px; line-height: 1.3; }
+.ac-review__text { flex: 1 1 auto; margin: 0; color: var(--ac-ink-2, #46474a); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.ac-review__meta { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--ac-mute, #74767c); font-size: 13px; }
+.ac-review__name { color: var(--ac-ink, #2e2f32); font-weight: 700; }
+.ac-review__product { color: var(--ac-blue-dark, #002e99) !important; font-size: 13px; font-weight: 600; text-decoration: underline !important; overflow-wrap: anywhere; }
+.ac-reviews-section .ac-scroller__btn { top: 50%; }
+@media (max-width: 1000px) { .ac-reviews { grid-auto-columns: calc((100% - 16px) / 2.2); } }
+@media (max-width: 480px)  { .ac-reviews { grid-auto-columns: 85%; gap: 12px; } }

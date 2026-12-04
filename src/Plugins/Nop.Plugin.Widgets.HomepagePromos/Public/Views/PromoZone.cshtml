@@ -38,5 +38,8 @@
         case PromoSectionType.AdBanner:
             @await Html.PartialAsync(views + "_AdBanner.cshtml", block)
             break;
+        case PromoSectionType.CustomerReviews:
+            @await Html.PartialAsync(views + "_Reviews.cshtml", block)
+            break;
     }
 }

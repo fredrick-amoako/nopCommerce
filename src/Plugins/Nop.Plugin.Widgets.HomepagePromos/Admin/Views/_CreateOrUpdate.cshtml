@@ -26,14 +26,14 @@
                                 <nop-select asp-for="SectionTypeId" asp-items="Model.AvailableSectionTypes" />
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf PromoMosaic">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf PromoMosaic CustomerReviews">
                             <div class="col-md-3"><nop-label asp-for="Title" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="Title" />
                                 <span asp-validation-for="Title"></span>
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews">
                             <div class="col-md-3"><nop-label asp-for="Subtitle" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="Subtitle" />
@@ -47,7 +47,7 @@
                                 <span asp-validation-for="CategoryId"></span>
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews">
                             <div class="col-md-3"><nop-label asp-for="MaxProducts" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="MaxProducts" />
