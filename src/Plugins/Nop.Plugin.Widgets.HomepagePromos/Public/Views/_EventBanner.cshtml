@@ -6,7 +6,7 @@
 }
 
 <section class="ac-event" aria-label="@(main.Label ?? main.Title)">
-    <a class="ac-event__main" href="@main.Url">
+    <a class="ac-event__main @main.ThemeClass" href="@main.Url">
         @if (!string.IsNullOrEmpty(main.Label))
         {
             <span class="ac-event__badge">@main.Label</span>
@@ -25,7 +25,7 @@
     </a>
     @if (next != null)
     {
-        <a class="ac-event__next" href="@next.Url">
+        <a class="ac-event__next @next.ThemeClass" href="@next.Url">
             @if (!string.IsNullOrEmpty(next.Eyebrow))
             {
                 <span class="ac-event__eyebrow">@next.Eyebrow</span>

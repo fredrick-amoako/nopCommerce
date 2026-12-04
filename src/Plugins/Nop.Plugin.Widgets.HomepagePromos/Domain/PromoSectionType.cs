@@ -38,5 +38,10 @@ public enum PromoSectionType
     /// <summary>
     /// Full-width banner, typically a sponsored placement
     /// </summary>
-    AdBanner = 60
+    AdBanner = 60,
+
+    /// <summary>
+    /// Scrolling row of the latest approved 4 and 5 star product reviews
+    /// </summary>
+    CustomerReviews = 70
 }

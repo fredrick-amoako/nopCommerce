@@ -27,6 +27,21 @@ public record PromoBlockModel : BaseNopModel
     public string ViewAllUrl { get; set; }
     public List<PromoCardModel> Cards { get; set; } = [];
     public IList<ProductOverviewModel> Products { get; set; } = [];
+    public List<PromoReviewModel> Reviews { get; set; } = [];
+}
+
+/// <summary>
+/// Represents one product review shown in a customer reviews section
+/// </summary>
+public record PromoReviewModel : BaseNopModel
+{
+    public int Rating { get; set; }
+    public string Title { get; set; }
+    public string Text { get; set; }
+    public string CustomerName { get; set; }
+    public string Date { get; set; }
+    public string ProductName { get; set; }
+    public string ProductUrl { get; set; }
 }
 
 /// <summary>

@@ -5,6 +5,8 @@ using Nop.Plugin.Widgets.HomepagePromos.Domain;
 using Nop.Plugin.Widgets.HomepagePromos.Public.Models;
 using Nop.Plugin.Widgets.HomepagePromos.Services;
 using Nop.Services.Catalog;
+using Nop.Services.Customers;
+using Nop.Services.Helpers;
 using Nop.Services.Localization;
 using Nop.Services.Media;
 using Nop.Services.Security;
@@ -23,9 +25,12 @@ public class PromoModelFactory
 {
     #region Fields
 
+    private readonly CatalogSettings _catalogSettings;
     private readonly HomepagePromosSettings _settings;
     private readonly IAclService _aclService;
     private readonly ICategoryService _categoryService;
+    private readonly ICustomerService _customerService;
+    private readonly IDateTimeHelper _dateTimeHelper;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILocalizationService _localizationService;
     private readonly INopUrlHelper _nopUrlHelper;
@@ -33,6 +38,7 @@ public class PromoModelFactory
     private readonly IPictureService _pictureService;
     private readonly IPriceCalculationService _priceCalculationService;
     private readonly IProductModelFactory _productModelFactory;
+    private readonly IProductReviewService _productReviewService;
     private readonly IProductService _productService;
     private readonly IStoreContext _storeContext;
     private readonly IStoreMappingService _storeMappingService;
@@ -46,9 +52,12 @@ public class PromoModelFactory
 
     #region Ctor
 
-    public PromoModelFactory(HomepagePromosSettings settings,
+    public PromoModelFactory(CatalogSettings catalogSettings,
+        HomepagePromosSettings settings,
         IAclService aclService,
         ICategoryService categoryService,
+        ICustomerService customerService,
+        IDateTimeHelper dateTimeHelper,
         IHttpContextAccessor httpContextAccessor,
         ILocalizationService localizationService,
         INopUrlHelper nopUrlHelper,
@@ -56,6 +65,7 @@ public class PromoModelFactory
         IPictureService pictureService,
         IPriceCalculationService priceCalculationService,
         IProductModelFactory productModelFactory,
+        IProductReviewService productReviewService,
         IProductService productService,
         IStoreContext storeContext,
         IStoreMappingService storeMappingService,
@@ -63,9 +73,12 @@ public class PromoModelFactory
         IWorkContext workContext,
         PromoPublishingService publishingService)
     {
+        _catalogSettings = catalogSettings;
         _settings = settings;
         _aclService = aclService;
         _categoryService = categoryService;
+        _customerService = customerService;
+        _dateTimeHelper = dateTimeHelper;
         _httpContextAccessor = httpContextAccessor;
         _localizationService = localizationService;
         _nopUrlHelper = nopUrlHelper;
@@ -73,6 +86,7 @@ public class PromoModelFactory
         _pictureService = pictureService;
         _priceCalculationService = priceCalculationService;
         _productModelFactory = productModelFactory;
+        _productReviewService = productReviewService;
         _productService = productService;
         _storeContext = storeContext;
         _storeMappingService = storeMappingService;
@@ -199,6 +213,46 @@ public class PromoModelFactory
         };
     }
 
+    /// <summary>
+    /// Prepares the newest approved 4 and 5 star reviews of products the current customer may see
+    /// </summary>
+    private async Task<List<PromoReviewModel>> PrepareReviewsAsync(int storeId, int max)
+    {
+        var reviews = await _productReviewService.GetAllProductReviewsAsync(approved: true,
+            storeId: _catalogSettings.ShowProductReviewsPerStore ? storeId : 0);
+
+        var result = new List<PromoReviewModel>();
+        foreach (var review in reviews
+                     .Where(r => r.Rating >= HomepagePromosDefaults.MinimumReviewRating && !string.IsNullOrWhiteSpace(r.ReviewText))
+                     .OrderByDescending(r => r.CreatedOnUtc))
+        {
+            if (result.Count >= max)
+                break;
+
+            var product = await _productService.GetProductByIdAsync(review.ProductId);
+            if (product == null || product.Deleted || !product.Published
+                || !await _aclService.AuthorizeAsync(product)
+                || !await _storeMappingService.AuthorizeAsync(product))
+                continue;
+
+            var customer = await _customerService.GetCustomerByIdAsync(review.CustomerId);
+            var createdOn = await _dateTimeHelper.ConvertToUserTimeAsync(review.CreatedOnUtc, DateTimeKind.Utc);
+
+            result.Add(new PromoReviewModel
+            {
+                Rating = review.Rating,
+                Title = review.Title,
+                Text = review.ReviewText,
+                CustomerName = customer != null ? await _customerService.FormatUsernameAsync(customer) : null,
+                Date = createdOn.ToString("d MMM yyyy"),
+                ProductName = await _localizationService.GetLocalizedAsync(product, p => p.Name),
+                ProductUrl = await _nopUrlHelper.RouteGenericUrlAsync<Product>(new { SeName = await _urlRecordService.GetSeNameAsync(product) })
+            });
+        }
+
+        return result;
+    }
+
     private async Task<PromoBlockModel> PrepareBlockAsync(PromoLayout.Section section, int storeId)
     {
         var block = new PromoBlockModel
@@ -241,6 +295,11 @@ public class PromoModelFactory
                     : block.Title;
                 block.ViewAllUrl = await CategoryUrlAsync(category);
                 return block.Products.Any() ? block : null;
+
+            case PromoSectionType.CustomerReviews:
+                //hidden until there are reviews to show
+                block.Reviews = await PrepareReviewsAsync(storeId, max);
+                return block.Reviews.Any() ? block : null;
 
             case PromoSectionType.MainBanner:
                 foreach (var item in section.Items)

@@ -237,7 +237,12 @@ public class PromoAdminModelFactory
         {
             var count = (await _promoService.GetItemsBySectionIdAsync(section.Id)).Count;
             model.DisplayOrder = (count + 1) * 10;
-            model.Theme = section.SectionType == PromoSectionType.AdBanner ? "navy" : "blue";
+            model.Theme = section.SectionType switch
+            {
+                PromoSectionType.AdBanner => "navy",
+                PromoSectionType.EventBanner => "bright",
+                _ => "blue"
+            };
             if (section.SectionType == PromoSectionType.AdBanner)
                 model.Label = "Sponsored";
         }
