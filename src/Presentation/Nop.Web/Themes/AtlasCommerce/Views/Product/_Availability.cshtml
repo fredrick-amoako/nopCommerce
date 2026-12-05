@@ -1,0 +1,15 @@
+@model ProductDetailsModel
+@* Theme copy of Views/Product/_Availability.cshtml: adds an in/out-of-stock class so the status can be coloured. *@
+@if (!string.IsNullOrWhiteSpace(Model.StockAvailability) || Model.DisplayBackInStockSubscription)
+{
+    <div class="availability">
+        @if (!string.IsNullOrWhiteSpace(Model.StockAvailability))
+        {
+            <div class="stock @(Model.InStock ? "is-in-stock" : "is-out-of-stock")">
+                <span class="label">@T("Products.Availability"):</span>
+                <span class="value" id="stock-availability-value-@Model.Id">@Model.StockAvailability</span>
+            </div>
+        }
+        @await Html.PartialAsync("_BackInStockSubscription", Model)
+    </div>
+}

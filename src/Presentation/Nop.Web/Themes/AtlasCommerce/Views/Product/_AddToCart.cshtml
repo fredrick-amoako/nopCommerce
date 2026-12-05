@@ -2,6 +2,8 @@
 @using Nop.Core.Domain.Orders
 @{
     var checkoutUrl = Url.RouteUrl(NopRouteNames.Standard.CHECKOUT);
+    //set by ProductTemplate.Simple: the product tracks stock and none is left (backorders off)
+    var outOfStock = ViewData["AtlasOutOfStock"] is true;
 }
 @if (Model.UpdatedShoppingCartItemId > 0)
 {
@@ -27,7 +29,14 @@
         {
             <div class="min-qty-notification">@Model.MinimumQuantityNotification</div>
         }
-        @if (!Model.DisableBuyButton)
+        @if (!Model.DisableBuyButton && outOfStock)
+        {
+            @* Adding to the cart would only return an "Out of stock" error, so don't offer it *@
+            <div class="add-to-cart-panel atlas-atc-unavailable">
+                <button type="button" class="button-1 atlas-btn atlas-btn-unavailable" disabled>@T("Products.Availability.OutOfStock")</button>
+            </div>
+        }
+        else if (!Model.DisableBuyButton)
         {
             <div class="add-to-cart-panel">
                 <label asp-for="EnteredQuantity" asp-postfix=":" class="qty-label"></label>
