@@ -1538,6 +1538,27 @@ input[type="password"]:focus, textarea:focus, select:focus {
 .atlas-product-section .full-description,
 .full-description { text-align: left !important; }
 
+/* Rich-text content (product, category and topic descriptions): DefaultClean
+   justifies paragraphs and its global `li { list-style: none }` hides the
+   bullets its own `.full-description ul { list-style: disc }` asks for. */
+.full-description p,
+.category-description p,
+.manufacturer-description p,
+.topic-block p,
+.topic-page p { text-align: left; }
+.full-description li,
+.category-description li,
+.manufacturer-description li,
+.topic-block li,
+.topic-page li { list-style: inherit; margin: 4px 0; }
+.full-description ol,
+.category-description ol,
+.manufacturer-description ol,
+.topic-block ol,
+.topic-page ol { margin: 12px 0; padding-left: 36px; list-style: decimal; }
+.full-description h3 { margin: 20px 0 6px; font-size: 16px; font-weight: 700; }
+.full-description h3:first-child { margin-top: 0; }
+
 /* Mobile sticky bar */
 .atlas-sticky-atc { border-top: 1px solid var(--ac-line); box-shadow: 0 -2px 8px rgba(0,0,0,.08); }
 .atlas-sticky-atc-price__value { color: var(--ac-green-dark); font-weight: 700; }
