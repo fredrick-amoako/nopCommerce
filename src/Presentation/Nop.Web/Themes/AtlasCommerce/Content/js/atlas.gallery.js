@@ -39,6 +39,12 @@
         this.lightbox = document.querySelector('[data-atlas-lightbox]');
         this.lightboxImg = this.lightbox ? this.lightbox.querySelector('.atlas-lightbox-img') : null;
         this.lightboxCounter = this.lightbox ? this.lightbox.querySelector('.atlas-lightbox-counter') : null;
+        // The lightbox is rendered inside the product column, whose wrapper (.master-wrapper-content,
+        // position: relative; z-index: 0) is its own stacking context, so the sticky header (z-index 50)
+        // painted over the overlay and its close button. Move it to <body> so z-index: 9999 really is on top.
+        if (this.lightbox && this.lightbox.parentElement !== document.body) {
+            document.body.appendChild(this.lightbox);
+        }
         this.transitionMs = 360;
         this._bind();
         this._goTo(0, true);
@@ -62,51 +68,79 @@
             slide.addEventListener('click', function () { self.openLightbox(i); });
         });
 
-        // Drag-to-swipe (mouse)
-        var startX = 0, startY = 0, dragging = false, dx = 0;
-        this.track.addEventListener('mousedown', function (e) {
-            dragging = true; startX = e.clientX; startY = e.clientY; dx = 0;
-            self.track.style.transition = 'none';
-        });
-        window.addEventListener('mousemove', function (e) {
-            if (!dragging) return;
-            dx = e.clientX - startX;
-            var offset = -self.index * 100 + (dx / self.track.parentElement.clientWidth) * 100;
+        // Drag / swipe. One shared state machine for mouse and touch:
+        //  - the drag only "locks" horizontally once the finger has clearly moved sideways; a mostly
+        //    vertical move is left to the browser so the page still scrolls;
+        //  - touchcancel (the browser taking over the gesture) snaps back instead of leaving the track
+        //    half-moved with transitions off, which is what made swiping get stuck after a couple of goes;
+        //  - a drag never also counts as a click, so it doesn't open the lightbox.
+        var drag = null;
+        var suppressClick = false;
+        var width = function () { return self.track.parentElement.clientWidth || 1; };
+
+        function dragStart(x, y) {
+            drag = { x: x, y: y, dx: 0, locked: false, cancelled: false };
+        }
+        function dragMove(x, y, e) {
+            if (!drag || drag.cancelled) return;
+            var dx = x - drag.x, dy = y - drag.y;
+            if (!drag.locked) {
+                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                if (Math.abs(dy) > Math.abs(dx)) { drag.cancelled = true; return; } // vertical: let the page scroll
+                drag.locked = true;
+                self.track.style.transition = 'none';
+            }
+            if (e && e.cancelable) e.preventDefault();
+            drag.dx = dx;
+            var offset = -self.index * 100 + (dx / width()) * 100;
             self.track.style.transform = 'translateX(' + offset + '%)';
-        });
-        window.addEventListener('mouseup', function () {
-            if (!dragging) return;
-            dragging = false;
+        }
+        function dragEnd() {
+            if (!drag) return;
+            var d = drag;
+            drag = null;
             self.track.style.transition = '';
-            if (Math.abs(dx) > 60) {
-                if (dx < 0) self.next(); else self.prev();
+            if (!d.locked) return;
+            suppressClick = true;
+            setTimeout(function () { suppressClick = false; }, 0);
+            var threshold = Math.min(60, width() * 0.15);
+            if (Math.abs(d.dx) > threshold) {
+                if (d.dx < 0) self.next(); else self.prev();
             } else {
                 self._goTo(self.index);
             }
-        });
+        }
+        function dragCancel() {
+            if (!drag) return;
+            var locked = drag.locked;
+            drag = null;
+            self.track.style.transition = '';
+            if (locked) self._goTo(self.index);
+        }
 
-        // Touch drag
+        this.track.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) return;
+            e.preventDefault(); // stop the browser's native image drag
+            dragStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', function (e) { if (drag) dragMove(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', dragEnd);
+
         this.track.addEventListener('touchstart', function (e) {
-            if (!e.touches.length) return;
-            startX = e.touches[0].clientX; startY = e.touches[0].clientY; dx = 0; dragging = true;
-            self.track.style.transition = 'none';
+            if (e.touches.length !== 1) { dragCancel(); return; } // pinch-zoom etc.
+            dragStart(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
         this.track.addEventListener('touchmove', function (e) {
-            if (!dragging || !e.touches.length) return;
-            dx = e.touches[0].clientX - startX;
-            var offset = -self.index * 100 + (dx / self.track.parentElement.clientWidth) * 100;
-            self.track.style.transform = 'translateX(' + offset + '%)';
-        }, { passive: true });
-        this.track.addEventListener('touchend', function () {
-            if (!dragging) return;
-            dragging = false;
-            self.track.style.transition = '';
-            if (Math.abs(dx) > 60) {
-                if (dx < 0) self.next(); else self.prev();
-            } else {
-                self._goTo(self.index);
-            }
-        });
+            if (!drag || e.touches.length !== 1) return;
+            dragMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        this.track.addEventListener('touchend', dragEnd);
+        this.track.addEventListener('touchcancel', dragCancel);
+
+        // Swallow the click that follows a drag (capture phase, before the slide's own handler)
+        this.track.addEventListener('click', function (e) {
+            if (suppressClick) { e.stopPropagation(); e.preventDefault(); }
+        }, true);
 
         // Keyboard
         this.root.tabIndex = 0;
@@ -213,13 +247,18 @@
         this._setLightboxImage(i);
         this.lightbox.hidden = false;
         this.lightbox.setAttribute('aria-hidden', 'false');
+        // Lock page scroll on <html> as well: iOS Safari ignores overflow: hidden on <body> alone
+        document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
+        var close = this.lightbox.querySelector('.atlas-lightbox-close');
+        if (close) close.focus({ preventScroll: true });
     };
 
     AtlasGallery.prototype.closeLightbox = function () {
         if (!this.lightbox) return;
         this.lightbox.hidden = true;
         this.lightbox.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
     };
 

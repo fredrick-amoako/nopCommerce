@@ -1,0 +1,115 @@
+@model ProductDetailsModel
+@*
+    Pickup & delivery options on the product page, read from the store's own settings so they stay in step
+    with checkout: pickup points come from the active pickup providers (Configuration → Shipping → Pickup points)
+    and delivery options from the shipping methods (Configuration → Shipping → Shipping methods, name + description).
+    It's information only; the customer picks one at checkout.
+*@
+@using Nop.Core
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Shipping
+@using Nop.Services.Catalog
+@using Nop.Services.Directory
+@using Nop.Services.Shipping
+
+@inject IShippingService shippingService
+@inject IShippingMethodsService shippingMethodsService
+@inject ShippingSettings shippingSettings
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+@inject ICurrencyService currencyService
+@inject IPriceFormatter priceFormatter
+
+@{
+    if (!Model.IsShipEnabled)
+    {
+        return;
+    }
+
+    var store = await storeContext.GetCurrentStoreAsync();
+    var customer = await workContext.GetCurrentCustomerAsync();
+
+    var pickupPoints = new List<PickupPoint>();
+    if (shippingSettings.AllowPickupInStore)
+    {
+        //the pickup-in-store provider doesn't need a cart or an address to list its points
+        var response = await shippingService.GetPickupPointsAsync(new List<ShoppingCartItem>(), null, customer, storeId: store.Id);
+        if (response.Success)
+        {
+            pickupPoints = response.PickupPoints.OrderBy(point => point.DisplayOrder).ToList();
+        }
+    }
+
+    var shippingMethods = await shippingMethodsService.GetAllShippingMethodsAsync();
+
+    if (!pickupPoints.Any() && !shippingMethods.Any())
+    {
+        return;
+    }
+
+    var currency = await workContext.GetWorkingCurrencyAsync();
+    async Task<string> FormatFeeAsync(decimal fee) => fee > decimal.Zero
+        ? await priceFormatter.FormatPriceAsync(await currencyService.ConvertFromPrimaryStoreCurrencyAsync(fee, currency))
+        : null;
+}
+
+<div class="atlas-fulfillment" aria-label="Pickup and delivery options">
+    <ul class="atlas-fulfillment__list">
+        @if (pickupPoints.Any())
+        {
+            var fees = pickupPoints.Select(point => point.PickupFee).Distinct().ToList();
+            var sharedFee = fees.Count == 1 ? await FormatFeeAsync(fees[0]) : null;
+            <li class="atlas-fulfillment__row">
+                <span class="atlas-fulfillment__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l1.5-5h15L21 9" />
+                        <path d="M4 9v11h16V9" />
+                        <path d="M3 9h18" />
+                        <path d="M10 20v-6h4v6" />
+                    </svg>
+                </span>
+                <span class="atlas-fulfillment__text">
+                    <strong>
+                        Pickup in store
+                        <span class="atlas-fulfillment__fee">@(fees.Count == 1 ? sharedFee ?? "Free" : null)</span>
+                    </strong>
+                    @foreach (var point in pickupPoints)
+                    {
+                        var pointFee = fees.Count > 1 ? await FormatFeeAsync(point.PickupFee) : null;
+                        <small>
+                            @point.Name
+                            @if (!string.IsNullOrWhiteSpace(point.OpeningHours))
+                            {
+                                <span class="atlas-fulfillment__hours">· @point.OpeningHours</span>
+                            }
+                            @if (!string.IsNullOrEmpty(pointFee))
+                            {
+                                <span>· @pointFee</span>
+                            }
+                        </small>
+                    }
+                </span>
+            </li>
+        }
+        @foreach (var method in shippingMethods)
+        {
+            <li class="atlas-fulfillment__row">
+                <span class="atlas-fulfillment__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7h11v8H3z" />
+                        <path d="M14 10h4l3 3v2h-7" />
+                        <circle cx="7" cy="17" r="1.6" />
+                        <circle cx="17" cy="17" r="1.6" />
+                    </svg>
+                </span>
+                <span class="atlas-fulfillment__text">
+                    <strong>@method.Name</strong>
+                    @if (!string.IsNullOrWhiteSpace(method.Description))
+                    {
+                        <small>@method.Description</small>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+</div>

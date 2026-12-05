@@ -132,49 +132,14 @@
 
                                     var dataDictAddToCart = new ViewDataDictionary(ViewData);
                                     dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                    dataDictAddToCart["AtlasOutOfStock"] = !Model.InStock;
                                     @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
 
                                     @await Html.PartialAsync("_ProductEstimateShipping", Model.ProductEstimateShipping)
                                 }
 
-                                <!--Fulfillment ribbon: Pickup | Delivery | Shipping-->
-                                <div class="atlas-fulfillment" aria-label="Fulfillment options">
-                                    <div class="atlas-fulfillment__cell">
-                                        <span class="atlas-fulfillment__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M3 7h13l3 4v6H3z"/>
-                                                <circle cx="7" cy="17" r="1.6"/>
-                                                <circle cx="17" cy="17" r="1.6"/>
-                                                <path d="M16 11h3"/>
-                                            </svg>
-                                        </span>
-                                        <strong>Pickup</strong>
-                                        <small>Ready today</small>
-                                    </div>
-                                    <div class="atlas-fulfillment__cell">
-                                        <span class="atlas-fulfillment__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M3 7h11v8H3z"/>
-                                                <path d="M14 10h4l3 3v2h-7"/>
-                                                <circle cx="7" cy="17" r="1.6"/>
-                                                <circle cx="17" cy="17" r="1.6"/>
-                                            </svg>
-                                        </span>
-                                        <strong>Delivery</strong>
-                                        <small>2–5 days</small>
-                                    </div>
-                                    <div class="atlas-fulfillment__cell">
-                                        <span class="atlas-fulfillment__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M21 8H3v9h18z"/>
-                                                <path d="M3 8l3-4h12l3 4"/>
-                                                <path d="M9 14h6"/>
-                                            </svg>
-                                        </span>
-                                        <strong>Shipping</strong>
-                                        <small>Free over $50</small>
-                                    </div>
-                                </div>
+                                <!--pickup points and delivery options, from the shipping settings-->
+                                @await Html.PartialAsync("_Fulfillment", Model)
                                 <!--wishlist, compare, email a friend-->
                                 <div class="overview-buttons">
                                     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsBefore, additionalData = Model })
@@ -231,6 +196,12 @@
                 <span class="atlas-sticky-atc-price__value" data-atlas-sticky-price-value>&nbsp;</span>
             </div>
             <div class="atlas-sticky-atc-actions">
+                @if (!Model.InStock)
+                {
+                    <button type="button" class="button-1 atlas-btn atlas-btn-unavailable" disabled>@T("Products.Availability.OutOfStock")</button>
+                }
+                else
+                {
                 <button type="button" class="button-1 atlas-btn atlas-btn-accent"
                         onclick="AtlasCommerce.buyNow('@Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })', '#product-details-form', '@Url.RouteUrl(NopRouteNames.Standard.CHECKOUT)');return false;">
                     @T("ShoppingCart.BuyNow")
@@ -239,6 +210,7 @@
                         onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })', '#product-details-form');return false;">
                     @T("ShoppingCart.AddToCart")
                 </button>
+                }
             </div>
         </div>
     </div>

@@ -1360,34 +1360,25 @@ input[type="password"]:focus, textarea:focus, select:focus {
 }
 .atlas-btn.atlas-btn-accent:hover { background: var(--ac-bg-soft); }
 
-/* Fulfillment tiles (Shipping / Pickup / Delivery) */
-.atlas-fulfillment {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+/* Pickup & delivery options */
+.atlas-fulfillment { width: 100%; margin: 16px 0; }
+.atlas-fulfillment__row { border-top-color: var(--ac-line); }
+.atlas-fulfillment__text strong { color: var(--ac-ink); font-size: 14px; }
+.atlas-fulfillment__text small { color: var(--ac-ink-3); font-size: 13px; }
+.atlas-fulfillment__fee { color: var(--ac-green-dark, #2a8703); }
+.atlas-fulfillment__icon { width: 28px; height: 28px; background: var(--ac-blue-tint); color: var(--ac-blue-dark); }
+
+/* Out of stock: red status, and a disabled button in place of Add to cart / Buy now */
+.atlas-product-overview .availability .stock.is-out-of-stock .value { color: var(--ac-red, #de1c24); font-weight: 700; }
+.atlas-product-overview .availability .stock.is-in-stock .value { color: var(--ac-green-dark, #2a8703); font-weight: 700; }
+.atlas-btn.atlas-btn-unavailable,
+.atlas-btn.atlas-btn-unavailable:hover {
   width: 100%;
-  margin: 16px 0;
-  padding: 0;
-  border: 0;
-  background: none;
+  background: var(--ac-bg-soft, #f2f2f2) !important;
+  color: var(--ac-ink-3, #515357) !important;
+  box-shadow: inset 0 0 0 1px var(--ac-line-strong, #babbbe) !important;
+  cursor: not-allowed;
 }
-.atlas-fulfillment__cell {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 6px;
-  border: 1px solid var(--ac-line-strong);
-  border-radius: 8px;
-  background: #fff;
-  text-align: center;
-  font-size: 12px;
-}
-.atlas-fulfillment__cell:first-child { border: 2px solid var(--ac-blue-dark); padding: 9px 5px; }
-.atlas-fulfillment__cell strong { color: var(--ac-ink); font-size: 14px; }
-.atlas-fulfillment__cell small { color: var(--ac-ink-3); font-size: 12px; }
-.atlas-fulfillment__icon { color: var(--ac-blue-dark); }
 
 /* Wishlist / compare / email row */
 .atlas-product-overview .overview-buttons {
@@ -1519,16 +1510,6 @@ input[type="password"]:focus, textarea:focus, select:focus {
 .rating div { font-size: 0 !important; line-height: 14px; color: transparent; }
 .rating div::before { font-size: 14px; line-height: 14px; }
 .rating::before { line-height: 14px; }
-
-/* Fulfillment: three equal tiles that never overflow the 400px buy box. */
-.atlas-fulfillment { overflow: visible; min-height: 0; border: 0 !important; border-radius: 0; }
-.atlas-fulfillment__cell {
-  box-sizing: border-box;
-  border-right: 1px solid var(--ac-line-strong);
-}
-.atlas-fulfillment__cell:last-child { border-right: 1px solid var(--ac-line-strong); }
-.atlas-fulfillment__cell:first-child { border: 2px solid var(--ac-blue-dark); }
-.atlas-fulfillment__icon { width: 24px; height: 24px; background: var(--ac-blue-tint); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
 
 /* Sections under the fold */
 .atlas-product-section {
@@ -2922,7 +2903,9 @@ html body .block-poll .poll { padding: 8px 0 0; }
   .shopping-cart-page .cart td.product-picture img { width: 72px; height: 72px; }
   .shopping-cart-page .cart td.product .product-name { font-size: 15px; line-height: 20px; }
   .shopping-cart-page .cart td.subtotal .product-subtotal { font-size: 16px; }
-  .shopping-cart-page .cart-footer { display: flex; flex-direction: column; gap: 24px; }
+  /* align-items: stretch — the desktop grid's align-items: start would otherwise shrink the
+     summary card to its content width here, leaving it narrower than the cart above it */
+  .shopping-cart-page .cart-footer { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
   .shopping-cart-page .cart-footer .totals { order: -1; }
   .shopping-cart-page .cart-options .common-buttons { width: 100%; }
 }

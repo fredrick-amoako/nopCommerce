@@ -815,7 +815,12 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
   height: 100%;
   transition: transform 360ms cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
+  /* the browser keeps vertical scrolling and pinch-zoom; horizontal swipes go to atlas.gallery.js */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.atlas-gallery-track img { -webkit-user-drag: none; }
 
 .atlas-gallery-slide {
   flex: 0 0 100%;
@@ -1251,50 +1256,46 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
 }
 .atlas-btn-secondary:hover { background: var(--atlas-ink); color: #fff; }
 
-/* Fulfillment ribbon — 3-up icon row (Pickup, Delivery, Shipping) */
+/* Pickup & delivery options — a quiet information list (not buttons): one row per
+   pickup option / shipping method, read from the shipping settings. */
 .atlas-fulfillment {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border: 1px solid var(--atlas-border);
-  border-radius: var(--atlas-radius);
-  background: var(--atlas-surface);
-  overflow: hidden;
   margin-top: 0.25rem;
-  min-height: 70px;
 }
-.atlas-fulfillment__cell {
+.atlas-fulfillment__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-fulfillment__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--atlas-border);
+  color: var(--atlas-ink);
+}
+.atlas-fulfillment__row:first-child { border-top: 0; padding-top: 0; }
+.atlas-fulfillment__text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0.6rem 0.5rem;
-  text-align: center;
-  border-right: 1px solid var(--atlas-border);
-  font-size: 0.8rem;
-  color: var(--atlas-ink);
-  position: relative;
+  gap: 0.15rem;
   min-width: 0;
 }
-.atlas-fulfillment__cell:last-child { border-right: 0; }
-.atlas-fulfillment__cell strong {
+.atlas-fulfillment__text strong {
   font-weight: 600;
-  font-size: 0.85rem;
-  color: var(--atlas-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  font-size: 0.9rem;
 }
-.atlas-fulfillment__cell small {
+.atlas-fulfillment__text small {
   color: var(--atlas-ink-soft);
-  font-size: 0.7rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
+.atlas-fulfillment__fee {
+  margin-left: 0.35rem;
+  font-weight: 600;
+  color: var(--atlas-success, #2a8703);
+}
+.atlas-fulfillment__fee:empty { display: none; }
 .atlas-fulfillment__icon {
   width: 26px;
   height: 26px;
@@ -1304,7 +1305,6 @@ html { overflow-x: clip; } /* 100vw includes the scrollbar; keep it invisible */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
   flex-shrink: 0;
 }
 .atlas-fulfillment__icon svg {
