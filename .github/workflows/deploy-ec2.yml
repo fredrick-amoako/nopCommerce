@@ -34,10 +34,34 @@ jobs:
     needs: build
     environment:
       name: production
+    permissions:
+      id-token: write   # OIDC token for the AWS deploy role
+      contents: read
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # SSH on the server is closed to the internet. Open port 22 to this runner's IP only for the
+      # length of the deploy; the "Close SSH" step below always removes it again.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Open SSH to this runner
+        id: ssh_ingress
+        env:
+          SG_ID: ${{ secrets.EC2_SECURITY_GROUP_ID }}
+        run: |
+          RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          [[ "$RUNNER_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Could not determine runner IP"; exit 1; }
+          echo "cidr=$RUNNER_IP/32" >> "$GITHUB_OUTPUT"
+          aws ec2 authorize-security-group-ingress --group-id "$SG_ID" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$RUNNER_IP/32,Description=github-actions-deploy}]" \
+            > /dev/null
+          sleep 5
 
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.9.0
@@ -98,3 +122,14 @@ jobs:
           else
             echo "⚠ Site returned HTTP $HTTP_STATUS (may need install wizard on first deploy)"
           fi
+
+      - name: Close SSH
+        if: always() && steps.ssh_ingress.outputs.cidr != ''
+        env:
+          SG_ID: ${{ secrets.EC2_SECURITY_GROUP_ID }}
+          CIDR: ${{ steps.ssh_ingress.outputs.cidr }}
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG_ID" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$CIDR}]" \
+            > /dev/null
+          echo "✓ SSH closed"
