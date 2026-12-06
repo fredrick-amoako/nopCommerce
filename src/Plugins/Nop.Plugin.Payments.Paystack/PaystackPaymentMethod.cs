@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Nop.Core;
+using Nop.Core.Domain.Directory;
 using Nop.Core.Domain.Orders;
 using Nop.Core.Domain.Payments;
 using Nop.Plugin.Payments.Paystack.Components;
@@ -9,6 +10,8 @@ using Nop.Plugin.Payments.Paystack.Validators;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
 using Nop.Services.Customers;
+using Nop.Services.Directory;
+using Nop.Services.Logging;
 using Nop.Services.Helpers;
 using Nop.Services.Localization;
 using Nop.Services.Orders;
@@ -33,6 +36,9 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
     private readonly IAddressService _addressService;
     private readonly ICustomerService _customerService;
     private readonly IWorkContext _workContext;
+    private readonly ICurrencyService _currencyService;
+    private readonly CurrencySettings _currencySettings;
+    private readonly ILogger _logger;
 
     public PaystackPaymentMethod(
         IHttpContextAccessor httpContextAccessor,
@@ -45,8 +51,14 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
         IStoreContext storeContext,
         IAddressService addressService,
         ICustomerService customerService,
-        IWorkContext workContext)
+        IWorkContext workContext,
+        ICurrencyService currencyService,
+        CurrencySettings currencySettings,
+        ILogger logger)
     {
+        _currencyService = currencyService;
+        _currencySettings = currencySettings;
+        _logger = logger;
         _httpContextAccessor = httpContextAccessor;
         _localizationService = localizationService;
         _orderTotalCalculationService = orderTotalCalculationService;
@@ -62,11 +74,9 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
 
     public Task<ProcessPaymentResult> ProcessPaymentAsync(ProcessPaymentRequest processPaymentRequest)
     {
-        if (processPaymentRequest.CustomValues.TryGetValue("PaymentCompleted", out var paymentValue) &&
-            string.Equals(paymentValue?.Value, "true", StringComparison.OrdinalIgnoreCase))
-            return Task.FromResult(new ProcessPaymentResult { NewPaymentStatus = PaymentStatus.Paid });
-
-        return Task.FromResult(new ProcessPaymentResult());
+        //the order is always created as Pending. It becomes Paid only after PaystackPaymentVerifier has confirmed
+        //the transaction with Paystack's API (callback or webhook). Nothing sent by the browser can mark it paid.
+        return Task.FromResult(new ProcessPaymentResult { NewPaymentStatus = PaymentStatus.Pending });
     }
 
     public async Task PostProcessPaymentAsync(PostProcessPaymentRequest postProcessPaymentRequest)
@@ -81,20 +91,26 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
         if (string.IsNullOrWhiteSpace(email))
             return;
 
+        //order totals are stored in the primary store currency, so charge in that currency
         var orderTotal = order.OrderTotal;
-        var callbackUrl = $"{_webHelper.GetStoreLocation()}/{PaystackDefaults.PAYSTACK_CALLBACK_ENDPOINT}";
-        var initializeTransactionResponse = await _paymentClient.InitializeTransactionAsync(email, orderTotal, null, callbackUrl);
+        var currencyCode = (await _currencyService.GetCurrencyByIdAsync(_currencySettings.PrimaryStoreCurrencyId))?.CurrencyCode;
+        var callbackUrl = $"{_webHelper.GetStoreLocation()}{PaystackDefaults.PAYSTACK_CALLBACK_ENDPOINT}";
+        var metadata = new { order_id = order.Id, order_number = order.CustomOrderNumber };
+        var initializeTransactionResponse = await _paymentClient.InitializeTransactionAsync(email, orderTotal, currencyCode, null, callbackUrl, metadata);
 
         if (initializeTransactionResponse?.Status != true || initializeTransactionResponse.Data == null || string.IsNullOrWhiteSpace(initializeTransactionResponse.Data.AccessCode))
+        {
+            await _logger.WarningAsync($"[Paystack] Could not start payment for order {order.CustomOrderNumber}: {initializeTransactionResponse?.Message}");
             return;
+        }
 
         var reference = initializeTransactionResponse.Data.Reference;
-        
+
         await _transactionService.InsertTransactionAsync(
-            reference, 
-            email, 
-            orderTotal, 
-            order.CustomerCurrencyCode ?? PaystackDefaults.DEFAULT_CURRENCY_CODE, 
+            reference,
+            email,
+            orderTotal,
+            currencyCode ?? string.Empty,
             order.Id
         );
 
@@ -143,8 +159,7 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
         {
             CustomValues =
             [
-                new CustomValue("Email", resolvedEmail),
-                new CustomValue("PaymentCompleted", form["PaymentCompleted"].ToString())
+                new CustomValue("Email", resolvedEmail)
             ]
         };
     }

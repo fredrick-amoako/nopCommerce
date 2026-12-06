@@ -26,10 +26,17 @@ public class PaystackPaymentClient
     }
 
     /// <summary>
+    /// Convert an amount in the main currency unit (e.g. 3,150.50 GHS) to Paystack's subunit (pesewas/kobo).
+    /// Used both when starting a payment and when checking the amount Paystack reports, so the two always agree.
+    /// </summary>
+    public static long ToSubunit(decimal amount) => (long)Math.Round(amount * 100, MidpointRounding.AwayFromZero);
+
+    /// <summary>
     /// Initialize a transaction and get the authorization URL for the customer
     /// </summary>
     /// <param name="email">Customer email</param>
-    /// <param name="amount">Amount in main currency unit (e.g. 200.50 NGN); will be converted to subunit (kobo)</param>
+    /// <param name="amount">Amount in main currency unit (e.g. 200.50 GHS); will be converted to the subunit</param>
+    /// <param name="currency">ISO currency code to charge in (e.g. GHS); null uses the Paystack account default</param>
     /// <param name="reference">Unique transaction reference (optional; generated if not provided)</param>
     /// <param name="callbackUrl">Override callback URL (optional)</param>
     /// <param name="metadata">Custom metadata (optional)</param>
@@ -37,11 +44,12 @@ public class PaystackPaymentClient
     public Task<InitializeTransactionResponse> InitializeTransactionAsync(
         string email,
         decimal amount,
+        string currency = null,
         string reference = null,
         string callbackUrl = null,
         object metadata = null)
     {
-        return InitializeTransactionAsync(_settings, email, amount, callbackUrl ,reference, metadata);
+        return InitializeTransactionAsync(_settings, email, amount, currency, callbackUrl, reference, metadata);
     }
 
     /// <summary>
@@ -51,6 +59,7 @@ public class PaystackPaymentClient
         PaystackPaymentSettings settings,
         string email,
         decimal amount,
+        string currency,
         string callbackUrl,
         string reference = null,
         object metadata = null)
@@ -58,17 +67,17 @@ public class PaystackPaymentClient
         if (string.IsNullOrWhiteSpace(settings?.SecretKey))
             return null;
 
-        var amountInSubUnit = (int)Math.Round(amount * 100);
         var payload = new
         {
             email,
-            amount = amountInSubUnit,
+            amount = ToSubunit(amount),
+            currency,
             reference = reference ?? Guid.NewGuid().ToString("N"),
             callback_url = callbackUrl,
             metadata
         };
 
-        var json = JsonConvert.SerializeObject(payload);
+        var json = JsonConvert.SerializeObject(payload, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, PaystackDefaults.INITIALIZE_TRANSACTION_ENDPOINT);
@@ -76,14 +85,12 @@ public class PaystackPaymentClient
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
         request.Content = content;
 
-        var keyPreview = string.IsNullOrEmpty(secretKey) ? "(empty)" : secretKey.Length <= 12 ? secretKey : secretKey[..12] + "...";
-        await _logger.InformationAsync($"[Paystack] InitializeTransaction: SecretKey preview={keyPreview}, Length={secretKey.Length}");
-
         var response = await _httpClient.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
         {
             var errorBody = await response.Content.ReadAsStringAsync();
+            await _logger.WarningAsync($"[Paystack] InitializeTransaction failed: HTTP {(int)response.StatusCode} {errorBody}");
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 throw new InvalidOperationException(
@@ -104,7 +111,7 @@ public class PaystackPaymentClient
         if (string.IsNullOrWhiteSpace(_settings?.SecretKey) || string.IsNullOrWhiteSpace(reference))
             return null;
 
-        var url = $"{PaystackDefaults.VERIFY_TRANSACTION_ENDPOINT}/{reference}";
+        var url = $"{PaystackDefaults.VERIFY_TRANSACTION_ENDPOINT}/{Uri.EscapeDataString(reference)}";
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.SecretKey);
 

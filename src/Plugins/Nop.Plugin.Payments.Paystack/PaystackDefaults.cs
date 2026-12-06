@@ -38,10 +38,18 @@ public static class PaystackDefaults
     /// <summary>
     /// Call back url for payment processing
     /// </summary>
-    public const string PAYSTACK_CALLBACK_ENDPOINT = "/paystack/callback";
+    public const string PAYSTACK_CALLBACK_ENDPOINT = "paystack/callback";
 
-    public const string DEFAULT_CURRENCY_CODE = "NGN";
-    
+    /// <summary>
+    /// Plugin system name (matches plugin.json)
+    /// </summary>
+    public const string SYSTEM_NAME = "Payments.Paystack";
+
+    /// <summary>
+    /// The only webhook event that confirms a payment
+    /// </summary>
+    public const string CHARGE_SUCCESS_EVENT = "charge.success";
+
     public const string CANCEL_PAYMENT = "Plugin.Payments.Paystack.CancelPayment";
     
     public const string POPUP_URL = "paystack/show-popup";
