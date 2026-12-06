@@ -9,10 +9,20 @@
     var AtlasCommerce = window.AtlasCommerce = window.AtlasCommerce || {};
     var isInitialized = false;
 
-    function syncStickyPrice() {
-        if (window.matchMedia('(min-width: 768px)').matches) return;
+    function syncStickyPrice(e) {
+        // No viewport check: the bar is hidden on desktop by CSS, and syncing always
+        // keeps it right if the window is resized after options were picked.
         var stickyEl = document.querySelector('[data-atlas-sticky-price-value]');
         if (!stickyEl) return;
+
+        // After an attribute change (RAM/storage upgrades, add-ons) the core passes the
+        // recalculated price with the event, so prefer that.
+        var changed = e && e.changedData && e.changedData.price;
+        if (changed) {
+            stickyEl.textContent = String(changed).trim();
+            stickyEl.classList.remove('is-empty');
+            return;
+        }
 
         // Read the effective price of the MAIN product. The core _ProductPrice partial
         // renders exactly one span with a "price-value-*" class — the discounted price
@@ -200,7 +210,9 @@
         // Keep the mobile sticky bar's price in sync with the overview panel
         // (which is the source of truth — single-rendered, no duplicate widgets).
         syncStickyPrice();
-        $(document).on('product_quantity_changed', syncStickyPrice);
+        $(document).on('product_quantity_changed', function () { syncStickyPrice(); });
+        // Fired by the core _ProductAttributes partial once it has the new price.
+        $(document).on('product_attributes_changed', syncStickyPrice);
         document.addEventListener('DOMContentLoaded', syncStickyPrice);
 
         // Initialize any product card carousels already in the DOM.
