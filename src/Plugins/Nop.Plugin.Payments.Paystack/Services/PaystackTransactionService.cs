@@ -93,15 +93,16 @@ public class PaystackTransactionService : IPaystackTransactionService
     /// <inheritdoc />
     public virtual bool ValidateWebhookSignature(string payload, string signature, string secret)
     {
-        if (string.IsNullOrEmpty(secret))
-            return true;
-
-        if (string.IsNullOrEmpty(signature))
+        //fail closed: without a secret there is nothing to prove the request came from Paystack
+        if (string.IsNullOrEmpty(secret) || string.IsNullOrEmpty(signature))
             return false;
 
-        using var hmacz = new HMACSHA512(Encoding.UTF8.GetBytes(secret));
-        var hash = hmacz.ComputeHash(Encoding.UTF8.GetBytes(payload));
-        var computed = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-        return string.Equals(computed, signature, StringComparison.OrdinalIgnoreCase);
+        using var hmac = new HMACSHA512(Encoding.UTF8.GetBytes(secret.Trim()));
+        var computed = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload ?? string.Empty))).ToLowerInvariant();
+
+        //constant-time comparison so the signature can't be guessed byte by byte from response timings
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.ASCII.GetBytes(computed),
+            Encoding.ASCII.GetBytes(signature.Trim().ToLowerInvariant()));
     }
 }

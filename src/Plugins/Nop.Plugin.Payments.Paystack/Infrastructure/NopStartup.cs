@@ -26,10 +26,11 @@ public class NopStartup : INopStartup
         // HTTP clients
         services.AddHttpClient<PaystackPaymentClient>().WithProxy();
 
-        // Settings (loaded per-request where needed; controller uses ISettingService for load/save)
-        services.AddScoped<PaystackPaymentSettings>();
+        // PaystackPaymentSettings is registered (and loaded from the database) by nopCommerce itself,
+        // like every ISettings class. Registering it here as a plain new() would only ever be overridden.
 
         // Services
         services.AddScoped<IPaystackTransactionService, PaystackTransactionService>();
+        services.AddScoped<PaystackPaymentVerifier>();
     }
 }
