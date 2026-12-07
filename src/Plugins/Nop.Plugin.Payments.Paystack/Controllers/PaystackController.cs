@@ -55,6 +55,10 @@ public class PaystackController : BasePluginController
         if (order.PaymentStatus == PaymentStatus.Paid)
             return RedirectToRoute("CheckoutCompleted", new { orderId });
 
+        //a cancelled order (e.g. not paid in time, its stock released) must not be paid for from an old popup link
+        if (order.OrderStatus != OrderStatus.Pending || order.PaymentStatus != PaymentStatus.Pending)
+            return RedirectToRoute("OrderDetails", new { orderId });
+
         var model = new ShowPopupModel
         {
             AccessCode = accessCode,

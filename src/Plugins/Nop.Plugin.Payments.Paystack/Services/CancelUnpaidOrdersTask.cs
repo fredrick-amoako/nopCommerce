@@ -15,7 +15,7 @@ namespace Nop.Plugin.Payments.Paystack.Services;
 public class CancelUnpaidOrdersTask : IScheduleTask
 {
     /// <summary>
-    /// How long to keep retrying an order whose payment Paystack can't confirm either way
+    /// How long to keep retrying an order whose payment Paystack can't confirm either way, or reports as still in progress
     /// </summary>
     private const int VERIFICATION_RETRY_HOURS = 2;
 
@@ -69,7 +69,9 @@ public class CancelUnpaidOrdersTask : IScheduleTask
                     //Paystack couldn't be reached: don't risk cancelling a paid order, try again next run.
                     //After a couple of hours give up waiting (a reference Paystack never heard of fails the same way);
                     //a payment that still turns up later gets flagged on the order by the verifier.
-                    if (result.Reason == PaystackPaymentVerifier.VERIFICATION_FAILED
+                    //The same goes for a payment Paystack says is still in progress (e.g. a mobile money
+                    //prompt waiting for approval): cancelling now would take the money for a cancelled order
+                    if ((result.Reason == PaystackPaymentVerifier.VERIFICATION_FAILED || result.IsInProgress)
                         && order.CreatedOnUtc > DateTime.UtcNow.AddHours(-VERIFICATION_RETRY_HOURS))
                         continue;
                 }

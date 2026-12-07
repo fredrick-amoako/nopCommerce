@@ -13,9 +13,9 @@ namespace Nop.Plugin.Payments.Paystack.Services;
 /// </summary>
 public class PaystackPaymentVerifier
 {
-    //callback and webhook can arrive at the same moment for the same payment;
-    //serialise the "mark as paid" step so the order is only processed (and emails sent) once
-    private static readonly SemaphoreSlim _markPaidLock = new(1, 1);
+    //callback and webhook can arrive at the same moment for the same payment (and the unpaid-order task can be
+    //cancelling it); serialise the "mark as paid" step so the order is only processed (and emails sent) once
+    private static SemaphoreSlim _markPaidLock => PaystackOrderLock.Instance;
 
     /// <summary>
     /// Reason returned when Paystack couldn't be reached (or doesn't know the reference); the payment state is unknown
@@ -81,7 +81,7 @@ public class PaystackPaymentVerifier
         if (!string.Equals(data.Status, "success", StringComparison.OrdinalIgnoreCase))
         {
             await _transactionService.UpdateTransactionStatusAsync(reference, data.Status, data.GatewayResponse);
-            return PaystackVerificationResult.Failed(order, $"Payment status is '{data.Status}'");
+            return PaystackVerificationResult.Failed(order, $"Payment status is '{data.Status}'") with { GatewayStatus = data.Status };
         }
 
         //Paystack amounts are in the currency's subunit (pesewas for GHS)
@@ -157,6 +157,16 @@ public class PaystackPaymentVerifier
 /// </summary>
 public record PaystackVerificationResult(bool IsPaid, Order? Order, string? Reason)
 {
+    /// <summary>
+    /// Paystack's own status for the transaction when it isn't "success" (e.g. "abandoned", "ongoing", "failed")
+    /// </summary>
+    public string? GatewayStatus { get; init; }
+
+    /// <summary>
+    /// Whether Paystack says the customer is still part-way through paying (e.g. approving a mobile money prompt)
+    /// </summary>
+    public bool IsInProgress => GatewayStatus?.ToLowerInvariant() is "ongoing" or "pending" or "processing" or "queued";
+
     public static PaystackVerificationResult Paid(Order order) => new(true, order, null);
 
     public static PaystackVerificationResult Failed(Order? order, string reason) => new(false, order, reason);

@@ -34,37 +34,49 @@ public class PaystackOrderCanceller
     /// <returns>True if the order is now cancelled</returns>
     public async Task<bool> CancelUnpaidOrderAsync(Order order, string note, bool displayNoteToCustomer)
     {
-        if (order.PaymentStatus != PaymentStatus.Pending)
-            return false;
+        await PaystackOrderLock.Instance.WaitAsync();
+        try
+        {
+            //re-read inside the lock: a callback or webhook may have just marked it paid, and cancelling the
+            //caller's stale copy would write the old "pending" payment status back over the payment
+            order = await _orderService.GetOrderByIdAsync(order.Id);
+            if (order == null || order.OrderStatus != OrderStatus.Pending || order.PaymentStatus != PaymentStatus.Pending)
+                return false;
 
-        //cancel through the order processing service so reserved stock is returned
-        if (_orderProcessingService.CanCancelOrder(order))
+            //cancel through the order processing service so reserved stock is returned
+            if (!_orderProcessingService.CanCancelOrder(order))
+                return false;
             await _orderProcessingService.CancelOrderAsync(order, false);
 
-        order = await _orderService.GetOrderByIdAsync(order.Id);
-        if (order.OrderStatus != OrderStatus.Cancelled)
-            return false;
+            order = await _orderService.GetOrderByIdAsync(order.Id);
+            if (order.OrderStatus != OrderStatus.Cancelled)
+                return false;
 
-        if (order.PaymentStatus == PaymentStatus.Pending)
-        {
-            order.PaymentStatus = PaymentStatus.Voided;
-            await _orderService.UpdateOrderAsync(order);
+            if (order.PaymentStatus == PaymentStatus.Pending)
+            {
+                order.PaymentStatus = PaymentStatus.Voided;
+                await _orderService.UpdateOrderAsync(order);
+            }
+
+            //nopCommerce keeps discount usage for cancelled orders, which would count against
+            //"N times per customer" limits; an unpaid order shouldn't use up the customer's deal
+            var usages = await _discountService.GetAllDiscountUsageHistoryAsync(orderId: order.Id);
+            foreach (var usage in usages)
+                await _discountService.DeleteDiscountUsageHistoryAsync(usage);
+
+            await _orderService.InsertOrderNoteAsync(new OrderNote
+            {
+                OrderId = order.Id,
+                Note = note,
+                DisplayToCustomer = displayNoteToCustomer,
+                CreatedOnUtc = DateTime.UtcNow
+            });
+
+            return true;
         }
-
-        //nopCommerce keeps discount usage for cancelled orders, which would count against
-        //"N times per customer" limits; an unpaid order shouldn't use up the customer's deal
-        var usages = await _discountService.GetAllDiscountUsageHistoryAsync(orderId: order.Id);
-        foreach (var usage in usages)
-            await _discountService.DeleteDiscountUsageHistoryAsync(usage);
-
-        await _orderService.InsertOrderNoteAsync(new OrderNote
+        finally
         {
-            OrderId = order.Id,
-            Note = note,
-            DisplayToCustomer = displayNoteToCustomer,
-            CreatedOnUtc = DateTime.UtcNow
-        });
-
-        return true;
+            PaystackOrderLock.Instance.Release();
+        }
     }
 }
