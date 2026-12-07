@@ -43,5 +43,10 @@ public enum PromoSectionType
     /// <summary>
     /// Scrolling row of the latest approved 4 and 5 star product reviews
     /// </summary>
-    CustomerReviews = 70
+    CustomerReviews = 70,
+
+    /// <summary>
+    /// Time-limited deals from one category, each with a countdown, its stock left and a sold-out state
+    /// </summary>
+    FlashSale = 80
 }

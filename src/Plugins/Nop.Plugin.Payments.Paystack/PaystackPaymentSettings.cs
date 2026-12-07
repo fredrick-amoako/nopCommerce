@@ -36,4 +36,9 @@ public class PaystackPaymentSettings : ISettings
     /// Gets or sets a value indicating whether to validate webhook signature
     /// </summary>
     public bool EnableWebhookValidation { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets how many minutes an order may stay unpaid before it is cancelled and its stock returned (0 = never)
+    /// </summary>
+    public int PendingOrderTimeoutMinutes { get; set; } = 15;
 }

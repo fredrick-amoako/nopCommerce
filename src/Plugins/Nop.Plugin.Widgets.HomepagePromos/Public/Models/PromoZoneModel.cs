@@ -1,4 +1,5 @@
 using Nop.Plugin.Widgets.HomepagePromos.Domain;
+using Nop.Plugin.Widgets.HomepagePromos.Services;
 using Nop.Web.Framework.Models;
 using Nop.Web.Models.Catalog;
 
@@ -28,6 +29,35 @@ public record PromoBlockModel : BaseNopModel
     public List<PromoCardModel> Cards { get; set; } = [];
     public IList<ProductOverviewModel> Products { get; set; } = [];
     public List<PromoReviewModel> Reviews { get; set; } = [];
+    public List<FlashDealModel> FlashDeals { get; set; } = [];
+}
+
+/// <summary>
+/// Represents a flash deal as the current customer sees it (banner card, product page or product box)
+/// </summary>
+public record FlashDealModel : BaseNopModel
+{
+    public int ProductId { get; set; }
+    public string Name { get; set; }
+    public string Url { get; set; }
+    public string ImageUrl { get; set; }
+    public string OldPrice { get; set; }
+    public string FlashPrice { get; set; }
+    public int PercentOff { get; set; }
+    public FlashDealState State { get; set; }
+    public FlashDealEligibility Eligibility { get; set; }
+
+    /// <summary>
+    /// Units left; null when stock isn't tracked
+    /// </summary>
+    public int? StockQuantity { get; set; }
+
+    /// <summary>
+    /// Seconds until the deal starts (upcoming) or ends (live / sold out)
+    /// </summary>
+    public int SecondsRemaining { get; set; }
+
+    public string LoginUrl { get; set; }
 }
 
 /// <summary>

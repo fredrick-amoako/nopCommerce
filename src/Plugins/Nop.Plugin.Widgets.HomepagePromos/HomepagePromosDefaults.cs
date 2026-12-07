@@ -41,6 +41,16 @@ public static class HomepagePromosDefaults
     ];
 
     /// <summary>
+    /// Gets the product page zone that shows a flash deal's countdown and stock
+    /// </summary>
+    public static string FlashDealProductZone => PublicWidgetZones.ProductPriceBottom;
+
+    /// <summary>
+    /// Gets the product box zone that shows a flash deal badge
+    /// </summary>
+    public static string FlashDealProductBoxZone => PublicWidgetZones.ProductBoxAddinfoBefore;
+
+    /// <summary>
     /// Gets the colour themes the storefront stylesheet defines. "blue", "navy" and "sky" follow the store's
     /// theme colours; "bright" is a fixed bright blue that stays the same whatever those are set to.
     /// </summary>

@@ -17,6 +17,7 @@ using Nop.Services.Localization;
 using Nop.Services.Orders;
 using Nop.Services.Payments;
 using Nop.Services.Plugins;
+using Nop.Services.ScheduleTasks;
 
 namespace Nop.Plugin.Payments.Paystack;
 
@@ -39,6 +40,7 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
     private readonly ICurrencyService _currencyService;
     private readonly CurrencySettings _currencySettings;
     private readonly ILogger _logger;
+    private readonly IScheduleTaskService _scheduleTaskService;
 
     public PaystackPaymentMethod(
         IHttpContextAccessor httpContextAccessor,
@@ -54,11 +56,13 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
         IWorkContext workContext,
         ICurrencyService currencyService,
         CurrencySettings currencySettings,
-        ILogger logger)
+        ILogger logger,
+        IScheduleTaskService scheduleTaskService)
     {
         _currencyService = currencyService;
         _currencySettings = currencySettings;
         _logger = logger;
+        _scheduleTaskService = scheduleTaskService;
         _httpContextAccessor = httpContextAccessor;
         _localizationService = localizationService;
         _orderTotalCalculationService = orderTotalCalculationService;
@@ -195,7 +199,8 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
             PublicKey = "",
             WebhookSecret = "",
             AdditionalFee = 0,
-            AdditionalFeePercentage = false
+            AdditionalFeePercentage = false,
+            PendingOrderTimeoutMinutes = 15
         };
         await _settingService.SaveSettingAsync(settings);
 
@@ -217,11 +222,45 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
             ["Plugins.Payments.Paystack.PaymentNote"] = "You will be redirected to Paystack to complete the payment securely."
         });
 
+        await AddCancelUnpaidOrdersTaskAsync();
+
         await base.InstallAsync();
+    }
+
+    public override async Task UpdateAsync(string currentVersion, string targetVersion)
+    {
+        //1.01: unpaid orders are cancelled after a timeout (stores installed before this get the task and default here)
+        await AddCancelUnpaidOrdersTaskAsync();
+
+        var settings = await _settingService.LoadSettingAsync<PaystackPaymentSettings>();
+        if (!await _settingService.SettingExistsAsync(settings, s => s.PendingOrderTimeoutMinutes))
+            await _settingService.SetSettingAsync<int>("paystackpaymentsettings.pendingordertimeoutminutes", 15);
+
+        await base.UpdateAsync(currentVersion, targetVersion);
+    }
+
+    private async Task AddCancelUnpaidOrdersTaskAsync()
+    {
+        if (await _scheduleTaskService.GetTaskByTypeAsync(PaystackDefaults.CancelUnpaidOrdersTask.Type) is not null)
+            return;
+
+        await _scheduleTaskService.InsertTaskAsync(new()
+        {
+            Enabled = true,
+            StopOnError = false,
+            LastEnabledUtc = DateTime.UtcNow,
+            Name = PaystackDefaults.CancelUnpaidOrdersTask.Name,
+            Type = PaystackDefaults.CancelUnpaidOrdersTask.Type,
+            Seconds = PaystackDefaults.CancelUnpaidOrdersTask.Period
+        });
     }
 
     public override async Task UninstallAsync()
     {
+        var task = await _scheduleTaskService.GetTaskByTypeAsync(PaystackDefaults.CancelUnpaidOrdersTask.Type);
+        if (task is not null)
+            await _scheduleTaskService.DeleteTaskAsync(task);
+
         await _settingService.DeleteSettingAsync<PaystackPaymentSettings>();
         await _localizationService.DeleteLocaleResourcesAsync("Plugins.Payments.Paystack");
         await base.UninstallAsync();

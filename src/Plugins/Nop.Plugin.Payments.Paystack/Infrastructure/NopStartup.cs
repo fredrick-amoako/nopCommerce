@@ -32,5 +32,6 @@ public class NopStartup : INopStartup
         // Services
         services.AddScoped<IPaystackTransactionService, PaystackTransactionService>();
         services.AddScoped<PaystackPaymentVerifier>();
+        services.AddScoped<PaystackOrderCanceller>();
     }
 }

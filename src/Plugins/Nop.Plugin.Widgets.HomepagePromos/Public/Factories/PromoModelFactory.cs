@@ -8,6 +8,7 @@ using Nop.Services.Catalog;
 using Nop.Services.Customers;
 using Nop.Services.Helpers;
 using Nop.Services.Localization;
+using Nop.Services.Logging;
 using Nop.Services.Media;
 using Nop.Services.Security;
 using Nop.Services.Seo;
@@ -33,6 +34,7 @@ public class PromoModelFactory
     private readonly IDateTimeHelper _dateTimeHelper;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILocalizationService _localizationService;
+    private readonly ILogger _logger;
     private readonly INopUrlHelper _nopUrlHelper;
     private readonly IPermissionService _permissionService;
     private readonly IPictureService _pictureService;
@@ -45,6 +47,7 @@ public class PromoModelFactory
     private readonly IUrlRecordService _urlRecordService;
     private readonly IWorkContext _workContext;
     private readonly PromoPublishingService _publishingService;
+    private readonly FlashDealModelFactory _flashDealModelFactory;
 
     private readonly Dictionary<int, Category> _categoryCache = new();
 
@@ -60,6 +63,7 @@ public class PromoModelFactory
         IDateTimeHelper dateTimeHelper,
         IHttpContextAccessor httpContextAccessor,
         ILocalizationService localizationService,
+        ILogger logger,
         INopUrlHelper nopUrlHelper,
         IPermissionService permissionService,
         IPictureService pictureService,
@@ -71,7 +75,8 @@ public class PromoModelFactory
         IStoreMappingService storeMappingService,
         IUrlRecordService urlRecordService,
         IWorkContext workContext,
-        PromoPublishingService publishingService)
+        PromoPublishingService publishingService,
+        FlashDealModelFactory flashDealModelFactory)
     {
         _catalogSettings = catalogSettings;
         _settings = settings;
@@ -81,6 +86,7 @@ public class PromoModelFactory
         _dateTimeHelper = dateTimeHelper;
         _httpContextAccessor = httpContextAccessor;
         _localizationService = localizationService;
+        _logger = logger;
         _nopUrlHelper = nopUrlHelper;
         _permissionService = permissionService;
         _pictureService = pictureService;
@@ -93,6 +99,7 @@ public class PromoModelFactory
         _urlRecordService = urlRecordService;
         _workContext = workContext;
         _publishingService = publishingService;
+        _flashDealModelFactory = flashDealModelFactory;
     }
 
     #endregion
@@ -295,6 +302,22 @@ public class PromoModelFactory
                     : block.Title;
                 block.ViewAllUrl = await CategoryUrlAsync(category);
                 return block.Products.Any() ? block : null;
+
+            case PromoSectionType.FlashSale:
+                //the category only groups the deals, so it can be unpublished or left out of menus
+                if (section.CategoryId == 0)
+                    return null;
+                try
+                {
+                    block.FlashDeals = await _flashDealModelFactory.PrepareSectionDealsAsync(section.CategoryId, max);
+                }
+                catch (Exception ex)
+                {
+                    //leave the section out rather than break the home page
+                    await _logger.ErrorAsync($"Homepage promotions: couldn't prepare flash sale section {section.Id}", ex);
+                    return null;
+                }
+                return block.FlashDeals.Any() ? block : null;
 
             case PromoSectionType.CustomerReviews:
                 //hidden until there are reviews to show

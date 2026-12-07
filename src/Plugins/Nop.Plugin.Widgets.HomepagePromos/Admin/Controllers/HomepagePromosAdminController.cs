@@ -84,7 +84,7 @@ public class HomepagePromosAdminController : BasePluginController
         section.LimitedToStores = model.SelectedStoreIds.Any();
         if (!HomepagePromosDefaults.WidgetZones.Contains(section.WidgetZone))
             section.WidgetZone = HomepagePromosDefaults.WidgetZones[0];
-        if (section.SectionType != PromoSectionType.CategoryShelf)
+        if (section.SectionType is not (PromoSectionType.CategoryShelf or PromoSectionType.FlashSale))
             section.CategoryId = 0;
         return section;
     }

@@ -14,7 +14,7 @@ public class PromoSectionValidator : BaseNopValidator<PromoSectionModel>
             .WithMessageAwait(localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Section.Fields.Name.Required"));
 
         RuleFor(x => x.CategoryId).GreaterThan(0)
-            .When(x => x.SectionTypeId == (int)PromoSectionType.CategoryShelf)
+            .When(x => x.SectionTypeId is (int)PromoSectionType.CategoryShelf or (int)PromoSectionType.FlashSale)
             .WithMessageAwait(localizationService.GetResourceAsync("Plugins.Widgets.HomepagePromos.Section.Fields.CategoryId.Required"));
 
         RuleFor(x => x.EndDateUtc).GreaterThan(x => x.StartDateUtc)

@@ -26,28 +26,29 @@
                                 <nop-select asp-for="SectionTypeId" asp-items="Model.AvailableSectionTypes" />
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf PromoMosaic CustomerReviews">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf PromoMosaic CustomerReviews FlashSale">
                             <div class="col-md-3"><nop-label asp-for="Title" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="Title" />
                                 <span asp-validation-for="Title"></span>
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews FlashSale">
                             <div class="col-md-3"><nop-label asp-for="Subtitle" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="Subtitle" />
                                 <span asp-validation-for="Subtitle"></span>
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="CategoryShelf">
+                        <div class="form-group row" data-promo-types="CategoryShelf FlashSale">
                             <div class="col-md-3"><nop-label asp-for="CategoryId" /></div>
                             <div class="col-md-9">
                                 <nop-select asp-for="CategoryId" asp-items="Model.AvailableCategories" />
                                 <span asp-validation-for="CategoryId"></span>
+                                <div class="form-text text-muted" data-promo-types="FlashSale">@T("Plugins.Widgets.HomepagePromos.Section.Fields.CategoryId.FlashSaleHint")</div>
                             </div>
                         </div>
-                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews">
+                        <div class="form-group row" data-promo-types="DealShelf CategoryShelf CustomerReviews FlashSale">
                             <div class="col-md-3"><nop-label asp-for="MaxProducts" /></div>
                             <div class="col-md-9">
                                 <nop-editor asp-for="MaxProducts" />
