@@ -2,10 +2,10 @@
   "Group": "Widgets",
   "FriendlyName": "Homepage promotions",
   "SystemName": "Widgets.HomepagePromos",
-  "Version": "1.02",
+  "Version": "1.03",
   "SupportedVersions": [ "5.00" ],
   "Author": "AtlasCommerce",
   "DisplayOrder": 1,
   "FileName": "Nop.Plugin.Widgets.HomepagePromos.dll",
-  "Description": "Build homepage promotions (hero carousel, event banners, deal and category shelves, promo tiles, sponsored banners and customer reviews) in the admin area, preview them, and publish when ready."
+  "Description": "Build homepage promotions (hero carousel, event banners, deal and category shelves, flash sales with countdowns, promo tiles, sponsored banners and customer reviews) in the admin area, preview them, and publish when ready."
 }

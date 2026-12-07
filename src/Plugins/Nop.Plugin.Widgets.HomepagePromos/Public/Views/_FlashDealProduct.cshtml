@@ -1,0 +1,57 @@
+@model FlashDealModel
+
+@{
+    NopHtml.AppendCssFileParts($"{HomepagePromosDefaults.PluginPath}/Content/flash.css");
+    NopHtml.AddScriptParts(ResourceLocation.Footer, $"{HomepagePromosDefaults.PluginPath}/Content/flash.js");
+    //the flash price is only for signed-in customers who haven't used it yet; anyone else would pay full price,
+    //so the add-to-cart button is replaced by the explanation below
+    var hideBuy = Model.State == FlashDealState.Upcoming
+        || (Model.State == FlashDealState.Live && Model.Eligibility != FlashDealEligibility.Eligible);
+}
+
+@if (hideBuy)
+{
+    <style>.product-details-page .product-essential .add-to-cart, .product-details-page .atlas-sticky-atc-actions { display: none !important; }</style>
+}
+<div class="ac-flash-panel ac-flash-panel--@Model.State.ToString().ToLowerInvariant()">
+    <div class="ac-flash-panel__head">
+        <span class="ac-flash-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+            @T("Plugins.Widgets.HomepagePromos.Flash.Badge")
+        </span>
+        @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_FlashCountdown.cshtml", Model)
+    </div>
+    <div class="ac-flash-panel__body">
+        @switch (Model.State)
+        {
+            case FlashDealState.Upcoming:
+                <p>@T("Plugins.Widgets.HomepagePromos.Flash.Product.Upcoming")</p>
+                break;
+            case FlashDealState.SoldOut:
+                <p>@T("Plugins.Widgets.HomepagePromos.Flash.Product.SoldOut")</p>
+                break;
+            default:
+                switch (Model.Eligibility)
+                {
+                    case FlashDealEligibility.Eligible:
+                        <p>@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.Product.Live").Text, Model.FlashPrice, Model.OldPrice) @T("Plugins.Widgets.HomepagePromos.Flash.Product.OnePerCustomer")</p>
+                        break;
+                    case FlashDealEligibility.SignInRequired:
+                        <p>@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.Product.SignIn").Text, Model.FlashPrice)</p>
+                        <a class="button-1 atlas-btn atlas-btn-primary ac-flash-panel__signin" href="@Model.LoginUrl">@T("Plugins.Widgets.HomepagePromos.Flash.SignIn")</a>
+                        break;
+                    case FlashDealEligibility.AlreadyClaimed:
+                        <p>@T("Plugins.Widgets.HomepagePromos.Flash.Product.Claimed")</p>
+                        break;
+                    default:
+                        <p>@T("Plugins.Widgets.HomepagePromos.Flash.Product.NotEligible")</p>
+                        break;
+                }
+                break;
+        }
+        @if (Model.State != FlashDealState.SoldOut && Model.StockQuantity > 0)
+        {
+            <span class="ac-flash-left">@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.OnlyLeft").Text, Model.StockQuantity)</span>
+        }
+    </div>
+</div>

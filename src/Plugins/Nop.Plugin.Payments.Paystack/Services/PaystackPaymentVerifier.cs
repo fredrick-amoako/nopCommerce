@@ -17,6 +17,11 @@ public class PaystackPaymentVerifier
     //serialise the "mark as paid" step so the order is only processed (and emails sent) once
     private static readonly SemaphoreSlim _markPaidLock = new(1, 1);
 
+    /// <summary>
+    /// Reason returned when Paystack couldn't be reached (or doesn't know the reference); the payment state is unknown
+    /// </summary>
+    public const string VERIFICATION_FAILED = "Verification failed";
+
     private readonly ILogger _logger;
     private readonly IOrderProcessingService _orderProcessingService;
     private readonly IOrderService _orderService;
@@ -65,7 +70,7 @@ public class PaystackPaymentVerifier
         {
             //couldn't reach Paystack or it doesn't know the reference: leave the order pending, a later webhook/callback can retry
             await _transactionService.UpdateTransactionStatusAsync(reference, "verify_failed", verify?.Message);
-            return PaystackVerificationResult.Failed(order, "Verification failed");
+            return PaystackVerificationResult.Failed(order, VERIFICATION_FAILED);
         }
 
         var data = verify.Data;
@@ -99,7 +104,15 @@ public class PaystackPaymentVerifier
             await _transactionService.UpdateTransactionStatusAsync(reference, data.Status, data.GatewayResponse);
 
             if (!_orderProcessingService.CanMarkOrderAsPaid(order))
+            {
+                //money arrived for an order that was already cancelled (e.g. paid after the unpaid-order timeout):
+                //the stock may have been sold to someone else, so staff must refund or re-instate it by hand
+                await AddOrderNoteAsync(order, $"Paystack payment RECEIVED ({source}) but the order is {order.OrderStatus}: " +
+                    $"reference {reference}, {data.Currency} {data.Amount / 100m:0.00}. Refund the customer in the Paystack dashboard or re-instate the order.");
+                await _logger.WarningAsync($"[Paystack] Order {order.CustomOrderNumber}: payment {reference} received but the order is {order.OrderStatus}. Refund or re-instate it.");
+
                 return PaystackVerificationResult.Failed(order, $"Order can't be marked as paid (status {order.OrderStatus})");
+            }
 
             order.CaptureTransactionId = reference;
             order.CaptureTransactionResult = $"Paystack {data.Channel} payment verified via {source}";

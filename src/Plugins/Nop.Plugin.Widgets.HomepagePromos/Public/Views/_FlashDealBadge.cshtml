@@ -1,0 +1,30 @@
+@model FlashDealModel
+
+@{
+    NopHtml.AppendCssFileParts($"{HomepagePromosDefaults.PluginPath}/Content/flash.css");
+    var hideBuy = Model.State == FlashDealState.Upcoming
+        || (Model.State == FlashDealState.Live && Model.Eligibility != FlashDealEligibility.Eligible);
+}
+
+@if (hideBuy)
+{
+    @* buying from the card would skip the explanation on the product page and charge full price *@
+    <style>.product-item[data-productid="@Model.ProductId"] .buttons { display: none !important; }</style>
+}
+<div class="ac-flash-tags">
+    @if (Model.State == FlashDealState.SoldOut)
+    {
+        <span class="ac-flash-badge ac-flash-badge--soldout">@T("Plugins.Widgets.HomepagePromos.Flash.SoldOut")</span>
+    }
+    else
+    {
+        <span class="ac-flash-badge">
+            <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+            @T("Plugins.Widgets.HomepagePromos.Flash.Badge")
+        </span>
+        @if (Model.StockQuantity > 0)
+        {
+            <span class="ac-flash-left">@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.OnlyLeft").Text, Model.StockQuantity)</span>
+        }
+    }
+</div>

@@ -1,0 +1,6 @@
+@model FlashDealModel
+@* Counts down in the browser from the server's figure; data-ac-reload reloads the page when it hits zero so the deal's next state shows *@
+<span class="ac-flash-timer" role="timer">
+    <span class="ac-flash-timer__label">@(Model.State == FlashDealState.Upcoming ? T("Plugins.Widgets.HomepagePromos.Flash.StartsIn") : T("Plugins.Widgets.HomepagePromos.Flash.EndsIn"))</span>
+    <span class="ac-flash-timer__value" data-ac-countdown="@Model.SecondsRemaining" data-ac-reload>--:--:--</span>
+</span>

@@ -88,12 +88,18 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
     /// Gets widget zones where this widget should be rendered
     /// </summary>
     public Task<IList<string>> GetWidgetZonesAsync() =>
-        Task.FromResult<IList<string>>(HomepagePromosDefaults.WidgetZones.ToList());
+        Task.FromResult<IList<string>>(HomepagePromosDefaults.WidgetZones
+            .Append(HomepagePromosDefaults.FlashDealProductZone)
+            .Append(HomepagePromosDefaults.FlashDealProductBoxZone)
+            .ToList());
 
     /// <summary>
     /// Gets a type of a view component for displaying widget
     /// </summary>
-    public Type GetWidgetViewComponent(string widgetZone) => typeof(HomepagePromosViewComponent);
+    public Type GetWidgetViewComponent(string widgetZone) =>
+        widgetZone == HomepagePromosDefaults.FlashDealProductZone || widgetZone == HomepagePromosDefaults.FlashDealProductBoxZone
+            ? typeof(FlashDealViewComponent)
+            : typeof(HomepagePromosViewComponent);
 
     #endregion
 

@@ -18,6 +18,8 @@ public class NopStartup : INopStartup
         services.AddScoped<PromoInstallationService>();
         services.AddScoped<Admin.Factories.PromoAdminModelFactory>();
         services.AddScoped<Public.Factories.PromoModelFactory>();
+        services.AddScoped<FlashDealService>();
+        services.AddScoped<Public.Factories.FlashDealModelFactory>();
     }
 
     public void Configure(IApplicationBuilder application)

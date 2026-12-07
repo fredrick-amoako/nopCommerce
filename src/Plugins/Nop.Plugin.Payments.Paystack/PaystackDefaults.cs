@@ -53,4 +53,10 @@ public static class PaystackDefaults
     public const string CANCEL_PAYMENT = "Plugin.Payments.Paystack.CancelPayment";
     
     public const string POPUP_URL = "paystack/show-popup";
+
+    /// <summary>
+    /// Name, type and period (seconds) of the task that cancels unpaid orders
+    /// </summary>
+    public static (string Name, string Type, int Period) CancelUnpaidOrdersTask =>
+        ("Cancel unpaid orders (Paystack plugin)", "Nop.Plugin.Payments.Paystack.Services.CancelUnpaidOrdersTask", 300);
 }

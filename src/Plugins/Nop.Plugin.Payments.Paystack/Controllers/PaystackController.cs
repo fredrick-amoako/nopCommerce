@@ -15,21 +15,21 @@ namespace Nop.Plugin.Payments.Paystack.Controllers;
 [AutoValidateAntiforgeryToken]
 public class PaystackController : BasePluginController
 {
-    private readonly IOrderProcessingService _orderProcessingService;
     private readonly IOrderService _orderService;
+    private readonly PaystackOrderCanceller _orderCanceller;
     private readonly IPaystackTransactionService _transactionService;
     private readonly IWorkContext _workContext;
     private readonly PaystackPaymentVerifier _paymentVerifier;
 
     public PaystackController(
-        IOrderProcessingService orderProcessingService,
         IOrderService orderService,
+        PaystackOrderCanceller orderCanceller,
         IPaystackTransactionService transactionService,
         IWorkContext workContext,
         PaystackPaymentVerifier paymentVerifier)
     {
-        _orderProcessingService = orderProcessingService;
         _orderService = orderService;
+        _orderCanceller = orderCanceller;
         _transactionService = transactionService;
         _workContext = workContext;
         _paymentVerifier = paymentVerifier;
@@ -93,24 +93,8 @@ public class PaystackController : BasePluginController
                 return RedirectToRoute("CheckoutCompleted", new { orderId });
         }
 
-        //cancel through the order processing service so reserved stock is returned
-        if (_orderProcessingService.CanCancelOrder(order))
-            await _orderProcessingService.CancelOrderAsync(order, false);
-
-        order = await _orderService.GetOrderByIdAsync(order.Id);
-        if (order.OrderStatus == OrderStatus.Cancelled && order.PaymentStatus == PaymentStatus.Pending)
-        {
-            order.PaymentStatus = PaymentStatus.Voided;
-            await _orderService.UpdateOrderAsync(order);
-        }
-
-        await _orderService.InsertOrderNoteAsync(new OrderNote
-        {
-            OrderId = order.Id,
-            Note = "Payment cancelled by customer at the Paystack popup",
-            DisplayToCustomer = true,
-            CreatedOnUtc = DateTime.UtcNow
-        });
+        await _orderCanceller.CancelUnpaidOrderAsync(order, "Payment cancelled by customer at the Paystack popup",
+            displayNoteToCustomer: true);
 
         return RedirectToRoute("OrderDetails", new { orderId });
     }

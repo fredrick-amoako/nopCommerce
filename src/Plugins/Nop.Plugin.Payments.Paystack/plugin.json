@@ -2,7 +2,7 @@
   "Group": "Payment methods",
   "FriendlyName": "PayStack",
   "SystemName": "Payments.Paystack",
-  "Version": "1.00",
+  "Version": "1.01",
   "SupportedVersions": [ "5.00" ],
   "Author": "armah001",
   "DisplayOrder": 1,

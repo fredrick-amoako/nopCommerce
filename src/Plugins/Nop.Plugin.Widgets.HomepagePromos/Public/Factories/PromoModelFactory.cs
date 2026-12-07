@@ -45,6 +45,7 @@ public class PromoModelFactory
     private readonly IUrlRecordService _urlRecordService;
     private readonly IWorkContext _workContext;
     private readonly PromoPublishingService _publishingService;
+    private readonly FlashDealModelFactory _flashDealModelFactory;
 
     private readonly Dictionary<int, Category> _categoryCache = new();
 
@@ -71,7 +72,8 @@ public class PromoModelFactory
         IStoreMappingService storeMappingService,
         IUrlRecordService urlRecordService,
         IWorkContext workContext,
-        PromoPublishingService publishingService)
+        PromoPublishingService publishingService,
+        FlashDealModelFactory flashDealModelFactory)
     {
         _catalogSettings = catalogSettings;
         _settings = settings;
@@ -93,6 +95,7 @@ public class PromoModelFactory
         _urlRecordService = urlRecordService;
         _workContext = workContext;
         _publishingService = publishingService;
+        _flashDealModelFactory = flashDealModelFactory;
     }
 
     #endregion
@@ -295,6 +298,13 @@ public class PromoModelFactory
                     : block.Title;
                 block.ViewAllUrl = await CategoryUrlAsync(category);
                 return block.Products.Any() ? block : null;
+
+            case PromoSectionType.FlashSale:
+                //the category only groups the deals, so it can be unpublished or left out of menus
+                if (section.CategoryId == 0)
+                    return null;
+                block.FlashDeals = await _flashDealModelFactory.PrepareSectionDealsAsync(section.CategoryId, max);
+                return block.FlashDeals.Any() ? block : null;
 
             case PromoSectionType.CustomerReviews:
                 //hidden until there are reviews to show

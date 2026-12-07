@@ -1,0 +1,109 @@
+@model PromoBlockModel
+
+@{
+    NopHtml.AppendCssFileParts($"{HomepagePromosDefaults.PluginPath}/Content/flash.css");
+    NopHtml.AddScriptParts(ResourceLocation.Footer, $"{HomepagePromosDefaults.PluginPath}/Content/flash.js");
+    const string countdown = "~/Plugins/Widgets.HomepagePromos/Public/Views/_FlashCountdown.cshtml";
+    var title = string.IsNullOrWhiteSpace(Model.Title) ? T("Plugins.Widgets.HomepagePromos.Flash.DefaultTitle").Text : Model.Title;
+}
+
+<section class="ac-shelf ac-flash" data-ac-scroller>
+    <header class="ac-shelf__head">
+        <div>
+            <h2 class="ac-shelf__title ac-flash__title">
+                <svg class="ac-flash__bolt" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+                @title
+            </h2>
+            @if (!string.IsNullOrEmpty(Model.Subtitle))
+            {
+                <p class="ac-shelf__subtitle">@Model.Subtitle</p>
+            }
+        </div>
+    </header>
+    <div class="ac-scroller">
+        <div class="ac-scroller__track">
+            @foreach (var deal in Model.FlashDeals)
+            {
+                var state = deal.State.ToString().ToLowerInvariant();
+                //a deal that hasn't started can't be opened yet (the product is not available until then)
+                var linkable = deal.State != FlashDealState.Upcoming;
+                <article class="ac-scroller__item ac-flash-card ac-flash-card--@state">
+                    <div class="ac-flash-card__media">
+                        @if (linkable)
+                        {
+                            <a href="@deal.Url" tabindex="-1" aria-hidden="true">
+                                @if (!string.IsNullOrEmpty(deal.ImageUrl))
+                                {
+                                    <img src="@deal.ImageUrl" alt="" loading="lazy" />
+                                }
+                            </a>
+                        }
+                        else if (!string.IsNullOrEmpty(deal.ImageUrl))
+                        {
+                            <img src="@deal.ImageUrl" alt="" loading="lazy" />
+                        }
+                        @if (deal.State == FlashDealState.Live && deal.PercentOff > 0)
+                        {
+                            <span class="ac-flash-card__off">@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.Off").Text, deal.PercentOff)</span>
+                        }
+                        @if (deal.State == FlashDealState.SoldOut)
+                        {
+                            <span class="ac-flash-card__stamp">@T("Plugins.Widgets.HomepagePromos.Flash.SoldOut")</span>
+                        }
+                    </div>
+                    <div class="ac-flash-card__body">
+                        <h3 class="ac-flash-card__name">
+                            @if (linkable)
+                            {
+                                <a href="@deal.Url">@deal.Name</a>
+                            }
+                            else
+                            {
+                                @deal.Name
+                            }
+                        </h3>
+                        <div class="ac-flash-card__prices">
+                            @if (deal.State == FlashDealState.Upcoming)
+                            {
+                                <span class="ac-flash-card__hidden-price">@T("Plugins.Widgets.HomepagePromos.Flash.PriceHidden")</span>
+                            }
+                            else
+                            {
+                                <span class="ac-flash-card__price">@deal.FlashPrice</span>
+                                <span class="ac-flash-card__old">@deal.OldPrice</span>
+                            }
+                        </div>
+                        @if (deal.State != FlashDealState.SoldOut && deal.StockQuantity > 0)
+                        {
+                            <span class="ac-flash-left">@string.Format(T("Plugins.Widgets.HomepagePromos.Flash.OnlyLeft").Text, deal.StockQuantity)</span>
+                        }
+                        @await Html.PartialAsync(countdown, deal)
+                        @if (deal.State == FlashDealState.Live)
+                        {
+                            switch (deal.Eligibility)
+                            {
+                                case FlashDealEligibility.Eligible:
+                                    <a class="ac-flash-card__cta" href="@deal.Url">@T("Plugins.Widgets.HomepagePromos.Flash.Grab")</a>
+                                    break;
+                                case FlashDealEligibility.SignInRequired:
+                                    <a class="ac-flash-card__cta" href="@deal.LoginUrl">@T("Plugins.Widgets.HomepagePromos.Flash.SignIn")</a>
+                                    break;
+                                case FlashDealEligibility.AlreadyClaimed:
+                                    <span class="ac-flash-card__cta ac-flash-card__cta--off">@T("Plugins.Widgets.HomepagePromos.Flash.Claimed")</span>
+                                    break;
+                                default:
+                                    <span class="ac-flash-card__cta ac-flash-card__cta--off">@T("Plugins.Widgets.HomepagePromos.Flash.NotEligible")</span>
+                                    break;
+                            }
+                        }
+                        else if (deal.State == FlashDealState.SoldOut)
+                        {
+                            <span class="ac-flash-card__cta ac-flash-card__cta--off">@T("Plugins.Widgets.HomepagePromos.Flash.SoldOut")</span>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+        @await Html.PartialAsync("~/Plugins/Widgets.HomepagePromos/Public/Views/_ScrollerArrows.cshtml")
+    </div>
+</section>
