@@ -279,8 +279,11 @@ public class PaystackPaymentMethod : BasePlugin, IPaymentMethod
         if (!settings.AdditionalFeePercentage)
             return settings.AdditionalFee;
 
-        var (subTotal, _, _, _, _, _) = await _orderTotalCalculationService.GetShoppingCartTotalAsync(cart);
-        return subTotal.HasValue ? (subTotal.Value * settings.AdditionalFee / 100m) : 0;
+        //the total must exclude the payment fee: the total with it asks this method for the fee again,
+        //which recursed until the process crashed with a stack overflow
+        var (orderTotal, _, _, _, _, _) = await _orderTotalCalculationService
+            .GetShoppingCartTotalAsync(cart, usePaymentMethodAdditionalFee: false);
+        return orderTotal.HasValue ? (orderTotal.Value * settings.AdditionalFee / 100m) : 0;
     }
 
     public Task<ProcessPaymentResult> ProcessRecurringPaymentAsync(ProcessPaymentRequest processPaymentRequest)
