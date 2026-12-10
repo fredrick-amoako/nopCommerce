@@ -65,7 +65,7 @@
 <div class="page product-details-page">
     <div class="page-body">
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
-        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form" data-productid="@Model.Id">
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form" data-productid="@Model.Id" data-select-option-text="@T("ShoppingCart.SelectAttribute")">
             <article data-productid="@Model.Id">
                 <div class="product-essential">
                     @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialTop, additionalData = Model })
@@ -103,6 +103,7 @@
                                 <!--sample download-->
                                 @await Html.PartialAsync("_DownloadSample", Model)
                                 <!--attributes-->
+                                <script asp-exclude-from-bundle="true" src="~/Themes/AtlasCommerce/Content/js/atlas.options.js" asp-location="Footer"></script>
                                 @{
                                     var dataDictAttributes = new ViewDataDictionary(ViewData);
                                     dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{Model.Id}";

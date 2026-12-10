@@ -198,10 +198,14 @@
             // the same task and wins, sending the customer to checkout instead.
             originalSuccess(response);
 
-            // The add succeeded if the endpoint reported success OR asked for a
-            // redirect (both shapes only occur after a successful add). Failures
-            // return warnings/errors with neither field — never go to checkout then.
-            var addedOk = response && (response.success === true || !!response.redirect);
+            // The add succeeded if the endpoint reported success OR sent us to the cart.
+            // A redirect anywhere else is the product page: the item has options to choose
+            // first and was NOT added, so let the original handler's redirect stand.
+            // Failures return warnings/errors with neither field.
+            var cartPath = $('#topcartlink a.ico-cart').prop('pathname');
+            var toCart = !!(response && response.redirect && cartPath) &&
+                new URL(response.redirect, window.location.href).pathname === cartPath;
+            var addedOk = response && (response.success === true || toCart);
             if (buyNowUrl && addedOk) {
                 window.location.href = buyNowUrl;
             }
