@@ -61,3 +61,81 @@
 .atlas-product-overview .product-review-overview .rating div {
   font-size: 0.95rem;
 }
+
+/* Options with their own stock, e.g. a phone's storage + colour (class added by atlas.options.js).
+   The !important ones override the same on DefaultClean's and atlas.skin.css's swatch rules. */
+.atlas-stock-pending .atlas-product-overview .availability { display: none; }
+.atlas-stock-options .attributes .text-prompt { font-weight: 700; }
+.atlas-stock-options .attributes .atlas-option-selected { margin-left: 6px; color: var(--ac-ink-2); }
+.atlas-stock-options .attributes .option-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; }
+.atlas-stock-options .attributes .option-list li { position: relative; margin: 0; }
+.atlas-stock-options .attributes .option-list input[type="radio"] {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.atlas-stock-options .attributes .option-list .disabled input[type="radio"] { cursor: not-allowed; }
+
+/* Text options: pills */
+.atlas-stock-options .attributes .option-list:not(.attribute-squares) label {
+  display: block;
+  min-width: 72px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ac-line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ac-ink);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.atlas-stock-options .attributes .option-list:not(.attribute-squares) input:checked + label {
+  border-color: var(--ac-blue);
+  box-shadow: inset 0 0 0 1px var(--ac-blue);
+  background: var(--ac-blue-tint);
+  font-weight: 700;
+}
+.atlas-stock-options .attributes .option-list:not(.attribute-squares) .disabled { opacity: 1; }
+.atlas-stock-options .attributes .option-list:not(.attribute-squares) .disabled label {
+  border-style: dashed;
+  background: #f6f6f7;
+  color: var(--ac-mute);
+  text-decoration: line-through;
+}
+.atlas-stock-options .attributes .option-list input:focus-visible + label,
+.atlas-stock-options .attributes .attribute-squares label:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--ac-blue);
+  outline-offset: 2px;
+}
+
+/* Colours: round swatches, with a slash through the ones that are out of stock */
+.atlas-stock-options .attributes .attribute-squares label { position: relative; overflow: visible; border-radius: 50%; }
+.atlas-stock-options .attributes .attribute-squares .attribute-square-container {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none !important;
+}
+.atlas-stock-options .attributes .attribute-squares .selected-value .attribute-square-container { border-color: var(--ac-blue); }
+.atlas-stock-options .attributes .attribute-squares .attribute-square {
+  display: block !important;
+  border-color: var(--ac-line-strong) !important;
+  border-radius: 50%;
+}
+.atlas-stock-options .attributes .attribute-squares .disabled .attribute-square { opacity: .3; }
+.atlas-stock-options .attributes .attribute-squares .disabled .attribute-square-container::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  background: var(--ac-ink-3);
+  transform: rotate(-45deg);
+}

@@ -165,6 +165,22 @@
                 if (e.target === self.lightbox) self.closeLightbox();
             });
         }
+        // Choosing an option that has its own picture (e.g. a colour) shows that picture. The core passes its
+        // URL with the event; it fires for every option, so only move when the picture actually changes.
+        var optionPicture = '';
+        $(document).on('product_attributes_changed', function (e) {
+            var data = e.changedData || {};
+            if (self.root.id !== 'atlas-gallery-' + data.productId) return;
+            var url = data.pictureFullSizeUrl || '';
+            if (url === optionPicture) return;
+            optionPicture = url;
+            if (!url) return;
+            for (var i = 0; i < self.slides.length; i++) {
+                var img = self.slides[i].querySelector('img');
+                if (img && img.dataset.full === url) { self._goTo(i); break; }
+            }
+        });
+
         document.addEventListener('keydown', function (e) {
             if (self.lightbox && !self.lightbox.hidden) {
                 if (e.key === 'ArrowLeft') { self.lbStep(-1); e.preventDefault(); }
