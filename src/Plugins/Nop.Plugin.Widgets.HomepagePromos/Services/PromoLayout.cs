@@ -61,5 +61,8 @@ public record PromoLayout
         public string BadgeSuffix { get; init; }
         public string Label { get; init; }
         public bool IsLarge { get; init; }
+        //omitted when unset, like MobilePictureId, so older publications still compare equal to the draft
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool PictureFillsCard { get; init; }
     }
 }

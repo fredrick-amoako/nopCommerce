@@ -108,6 +108,8 @@ public class HomepagePromosAdminController : BasePluginController
     {
         if (section.SectionType != PromoSectionType.MainBanner)
             item.MobilePictureId = 0;
+        if (section.SectionType is not (PromoSectionType.HeroCarousel or PromoSectionType.PromoMosaic))
+            item.PictureFillsCard = false;
         return NormalizeItem(item);
     }
 

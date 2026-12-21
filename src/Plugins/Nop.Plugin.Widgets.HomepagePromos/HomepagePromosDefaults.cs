@@ -61,6 +61,11 @@ public static class HomepagePromosDefaults
     /// </summary>
     public static int MinimumReviewRating => 4;
 
+    /// <summary>
+    /// Gets the longest side, in pixels, of a picture that covers a whole hero card or mosaic tile
+    /// </summary>
+    public static int FillPictureSize => 1200;
+
     #region Routes
 
     public static class Routes

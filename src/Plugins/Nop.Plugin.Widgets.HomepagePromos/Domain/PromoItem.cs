@@ -83,6 +83,12 @@ public class PromoItem : BaseEntity
     public bool IsLarge { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the picture covers the whole card behind the text
+    /// (hero cards and mosaic tiles) instead of sitting in a framed box
+    /// </summary>
+    public bool PictureFillsCard { get; set; }
+
+    /// <summary>
     /// Gets or sets the display order
     /// </summary>
     public int DisplayOrder { get; set; }

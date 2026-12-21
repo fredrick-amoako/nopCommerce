@@ -176,7 +176,9 @@ public class PromoModelFactory
             return null;
 
         var pictureId = item.PictureId > 0 ? item.PictureId : category?.PictureId ?? 0;
-        var imageUrl = pictureId > 0 ? await _pictureService.GetPictureUrlAsync(pictureId, pictureSize, showDefaultPicture: false) : null;
+        //a picture that covers the card is shown much larger than a framed one, so ask for a sharper copy
+        var fills = item.PictureFillsCard && pictureId > 0;
+        var imageUrl = pictureId > 0 ? await _pictureService.GetPictureUrlAsync(pictureId, fills ? HomepagePromosDefaults.FillPictureSize : pictureSize, showDefaultPicture: false) : null;
 
         return new PromoCardModel
         {
@@ -191,7 +193,8 @@ public class PromoModelFactory
             BadgeValue = item.BadgeValue,
             BadgeSuffix = item.BadgeSuffix,
             Label = item.Label,
-            IsLarge = item.IsLarge
+            IsLarge = item.IsLarge,
+            PictureFillsCard = fills && !string.IsNullOrEmpty(imageUrl)
         };
     }
 
