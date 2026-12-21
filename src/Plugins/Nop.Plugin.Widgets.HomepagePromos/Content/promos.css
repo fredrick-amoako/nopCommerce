@@ -6,15 +6,15 @@
    ===================================================================== */
 
 /* ---------- Colour themes shared by every promo card ---------- */
-.ac-theme-blue   { --promo-bg: var(--ac-blue, #0053e2);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-blue-dark, #002e99); }
+.ac-theme-blue   { --promo-bg: var(--ac-blue, #0053e2);      --promo-ink: #fff; }
 /* fixed bright blue: unlike blue/navy/sky it ignores the store's theme colours */
-.ac-theme-bright { --promo-bg: #0053e2;               --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: #002e99; }
-.ac-theme-navy   { --promo-bg: var(--ac-navy, #001e60);      --promo-ink: #fff;            --promo-cta-bg: #fff;            --promo-cta-ink: var(--ac-navy, #001e60); }
-.ac-theme-yellow { --promo-bg: var(--ac-yellow, #ffc220);    --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-navy, #001e60);  --promo-cta-ink: #fff; }
-.ac-theme-sky    { --promo-bg: var(--ac-blue-tint, #e9f1fe); --promo-ink: var(--ac-navy, #001e60);  --promo-cta-bg: var(--ac-blue, #0053e2);  --promo-cta-ink: #fff; }
-.ac-theme-mint   { --promo-bg: #e3f4ea;             --promo-ink: #0f3d24;         --promo-cta-bg: #0f3d24;         --promo-cta-ink: #fff; }
-.ac-theme-blush  { --promo-bg: #fbe7ee;             --promo-ink: #5a1530;         --promo-cta-bg: #5a1530;         --promo-cta-ink: #fff; }
-.ac-theme-light  { --promo-bg: #f4f4f5;             --promo-ink: var(--ac-ink, #2e2f32);   --promo-cta-bg: var(--ac-ink, #2e2f32);   --promo-cta-ink: #fff; }
+.ac-theme-bright { --promo-bg: #0053e2;               --promo-ink: #fff; }
+.ac-theme-navy   { --promo-bg: var(--ac-navy, #001e60);      --promo-ink: #fff; }
+.ac-theme-yellow { --promo-bg: var(--ac-yellow, #ffc220);    --promo-ink: var(--ac-navy, #001e60); }
+.ac-theme-sky    { --promo-bg: var(--ac-blue-tint, #e9f1fe); --promo-ink: var(--ac-navy, #001e60); }
+.ac-theme-mint   { --promo-bg: #e3f4ea;             --promo-ink: #0f3d24; }
+.ac-theme-blush  { --promo-bg: #fbe7ee;             --promo-ink: #5a1530; }
+.ac-theme-light  { --promo-bg: #f4f4f5;             --promo-ink: var(--ac-ink, #2e2f32); }
 
 /* Home page sections stack with one consistent rhythm. */
 .home-page .page-body > section.ac-banner,
@@ -42,22 +42,28 @@
 }
 /* the theme's a:visited colour outranks .ac-promo and turned the text of visited cards navy */
 .ac-promo:visited { color: var(--promo-ink); }
-.ac-promo:hover .ac-promo__cta { text-decoration: underline; }
+.ac-promo:hover .ac-promo__cta { text-decoration-thickness: 2px; }
 .ac-promo:focus-visible { outline: 3px solid var(--ac-blue, #0053e2); outline-offset: 3px; }
 .ac-promo__copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .ac-promo__eyebrow { font-size: 14px; font-weight: 700; }
 .ac-promo__title { font-size: 20px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .ac-promo__text { font-size: 14px; line-height: 1.4; opacity: .9; }
-.ac-promo__cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 16px;
-  border-radius: 1000px;
-  background: var(--promo-cta-bg);
-  color: var(--promo-cta-ink);
-  font-size: 14px;
+/* Call to action: an underlined text link in the card's own text colour, the same
+   on every card. The text colour is already picked to read on the card (or on its
+   picture), so the link always matches; a filled button took a different colour
+   from each card's theme. */
+.ac-promo__cta,
+.ac-event__cta {
+  display: inline-block;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 15px;
   font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 .ac-promo__img {
@@ -250,23 +256,12 @@
 .ac-event__copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
 .ac-event__eyebrow { font-size: 13px; font-weight: 700; opacity: .9; }
 .ac-event__title { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.ac-event__cta {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 16px;
-  border-radius: 1000px;
-  background: var(--promo-cta-bg, #fff);
-  color: var(--promo-cta-ink, var(--ac-blue-dark, #002e99));
-  font-size: 14px;
-  font-weight: 700;
-}
+.ac-event__cta { flex: 0 0 auto; }
 /* the yellow badge would vanish on a yellow card */
 .ac-theme-yellow .ac-event__badge { background: var(--ac-navy, #001e60); color: #fff; }
 .ac-event__main:visited { color: var(--promo-ink, #fff); }
 .ac-event__next:visited { color: var(--promo-ink, #fff); }
-.ac-event__main:hover .ac-event__cta,
+.ac-event__main:hover .ac-event__cta { text-decoration-thickness: 2px; }
 .ac-event__next:hover .ac-event__title { text-decoration: underline; }
 @media (max-width: 768px) {
   .ac-event { grid-template-columns: 1fr; }
@@ -317,7 +312,7 @@
      (instead of clipping) when a narrow tile has a lot of text. */
   .ac-mosaic { grid-auto-rows: minmax(220px, auto); }
   .ac-promo--tile .ac-promo__copy { max-width: 52%; }
-  .ac-promo--tile .ac-promo__cta { max-width: 100%; padding: 6px 16px; line-height: 1.3; text-align: center; white-space: normal; }
+  .ac-promo--tile .ac-promo__cta { max-width: 100%; white-space: normal; }
   .ac-promo--tile .ac-promo__img {
     top: 50%;
     bottom: auto;
@@ -340,11 +335,44 @@
   .ac-mosaic { gap: 12px; grid-auto-rows: minmax(170px, auto); }
   .ac-promo--tile { padding: 16px; }
   .ac-promo--tile .ac-promo__title { font-size: 17px; }
-  .ac-promo--tile .ac-promo__cta { white-space: normal; padding: 6px 14px; text-align: center; }
+  .ac-promo--tile .ac-promo__cta { white-space: normal; }
   .ac-promo--tile .ac-promo__img { width: 72%; }
   .ac-promo--lg { grid-row: auto; }
   .ac-promo--lg .ac-promo__title { font-size: 22px; }
   .ac-promo--lg .ac-promo__img { width: 56%; }
+}
+
+/* ---------- Picture fills the card (hero cards and mosaic tiles) ----------
+   For pictures designed for the card: the picture covers the whole card and the
+   text sits on top of it, instead of a framed box in a corner. A hero card keeps
+   a 6:5 shape (upload 1200 x 1000) so its picture is barely cropped; framed cards
+   beside it simply grow to the same height. Tiles keep the mosaic grid's own
+   shapes, about 4:3 on computers (upload 1200 x 900), and the picture is cropped
+   to fit on smaller screens. */
+.ac-promo.ac-promo--fill .ac-promo__img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.ac-promo--hero.ac-promo--fill { aspect-ratio: 6 / 5; }
+@media (min-width: 1001px) {
+  /* on computers tile copy sits in a narrow left column beside the framed picture;
+     with no framed picture to make room for, it can use more of the tile */
+  .ac-promo--tile.ac-promo--fill .ac-promo__copy { max-width: 70%; }
+}
+@media (max-width: 1000px) {
+  .ac-promo--tile.ac-promo--fill { justify-content: flex-start; }
 }
 
 /* ---------- Sponsored banner ---------- */

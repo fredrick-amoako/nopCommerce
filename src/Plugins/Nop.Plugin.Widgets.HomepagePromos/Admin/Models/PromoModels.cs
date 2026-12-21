@@ -183,6 +183,9 @@ public record PromoItemModel : BaseNopEntityModel
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.IsLarge")]
     public bool IsLarge { get; set; }
 
+    [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.PictureFillsCard")]
+    public bool PictureFillsCard { get; set; }
+
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Item.Fields.DisplayOrder")]
     public int DisplayOrder { get; set; }
 

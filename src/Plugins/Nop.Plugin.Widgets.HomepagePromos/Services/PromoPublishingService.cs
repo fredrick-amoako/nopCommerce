@@ -106,7 +106,8 @@ public class PromoPublishingService
                     BadgeValue = item.BadgeValue,
                     BadgeSuffix = item.BadgeSuffix,
                     Label = item.Label,
-                    IsLarge = item.IsLarge
+                    IsLarge = item.IsLarge,
+                    PictureFillsCard = item.PictureFillsCard
                 }).ToList()
             });
         }

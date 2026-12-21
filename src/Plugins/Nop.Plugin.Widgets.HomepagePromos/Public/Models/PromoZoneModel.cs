@@ -92,4 +92,5 @@ public record PromoCardModel : BaseNopModel
     public string BadgeSuffix { get; set; }
     public string Label { get; set; }
     public bool IsLarge { get; set; }
+    public bool PictureFillsCard { get; set; }
 }

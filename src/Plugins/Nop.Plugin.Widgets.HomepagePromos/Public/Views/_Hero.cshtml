@@ -5,7 +5,7 @@
         <div class="ac-scroller__track">
             @foreach (var card in Model.Cards)
             {
-                <a class="ac-promo ac-promo--hero @card.ThemeClass" href="@card.Url">
+                <a class="ac-promo ac-promo--hero @(card.PictureFillsCard ? "ac-promo--fill" : "") @card.ThemeClass" href="@card.Url">
                     <span class="ac-promo__copy">
                         @if (!string.IsNullOrEmpty(card.Eyebrow))
                         {
