@@ -4,6 +4,7 @@ using Nop.Plugin.Widgets.HomepagePromos.Services;
 using Nop.Services.Cms;
 using Nop.Services.Configuration;
 using Nop.Services.Plugins;
+using Nop.Services.ScheduleTasks;
 using Nop.Web.Framework.Mvc.Routing;
 
 namespace Nop.Plugin.Widgets.HomepagePromos;
@@ -15,7 +16,9 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
 {
     #region Fields
 
+    private readonly DealOrderingService _dealOrderingService;
     private readonly INopUrlHelper _nopUrlHelper;
+    private readonly IScheduleTaskService _scheduleTaskService;
     private readonly ISettingService _settingService;
     private readonly PromoInstallationService _installationService;
     private readonly WidgetSettings _widgetSettings;
@@ -24,12 +27,16 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
 
     #region Ctor
 
-    public HomepagePromosPlugin(INopUrlHelper nopUrlHelper,
+    public HomepagePromosPlugin(DealOrderingService dealOrderingService,
+        INopUrlHelper nopUrlHelper,
+        IScheduleTaskService scheduleTaskService,
         ISettingService settingService,
         PromoInstallationService installationService,
         WidgetSettings widgetSettings)
     {
+        _dealOrderingService = dealOrderingService;
         _nopUrlHelper = nopUrlHelper;
+        _scheduleTaskService = scheduleTaskService;
         _settingService = settingService;
         _installationService = installationService;
         _widgetSettings = widgetSettings;
@@ -57,6 +64,7 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
         }
 
         await _installationService.InstallRequiredDataAsync();
+        await AddDealOrderingTaskAsync();
         await base.InstallAsync();
     }
 
@@ -66,6 +74,17 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
     public override async Task UpdateAsync(string currentVersion, string targetVersion)
     {
         await _installationService.InstallLocalesAsync();
+
+        //1.05: deals first, on by default for stores installed before this
+        var settings = await _settingService.LoadSettingAsync<HomepagePromosSettings>();
+        if (!await _settingService.SettingExistsAsync(settings, s => s.ShowDealsFirst))
+        {
+            settings.ShowDealsFirst = true;
+            await _settingService.SaveSettingAsync(settings, s => s.ShowDealsFirst);
+        }
+        await AddDealOrderingTaskAsync();
+        await _dealOrderingService.ReorderAsync();
+
         await base.UpdateAsync(currentVersion, targetVersion);
     }
 
@@ -80,8 +99,28 @@ public class HomepagePromosPlugin : BasePlugin, IWidgetPlugin
             await _settingService.SaveSettingAsync(_widgetSettings);
         }
 
+        var task = await _scheduleTaskService.GetTaskByTypeAsync(HomepagePromosDefaults.DealOrderingTask.Type);
+        if (task is not null)
+            await _scheduleTaskService.DeleteTaskAsync(task);
+
         await _installationService.UninstallRequiredDataAsync();
         await base.UninstallAsync();
+    }
+
+    private async Task AddDealOrderingTaskAsync()
+    {
+        if (await _scheduleTaskService.GetTaskByTypeAsync(HomepagePromosDefaults.DealOrderingTask.Type) is not null)
+            return;
+
+        await _scheduleTaskService.InsertTaskAsync(new()
+        {
+            Enabled = true,
+            StopOnError = false,
+            LastEnabledUtc = DateTime.UtcNow,
+            Name = HomepagePromosDefaults.DealOrderingTask.Name,
+            Type = HomepagePromosDefaults.DealOrderingTask.Type,
+            Seconds = HomepagePromosDefaults.DealOrderingTask.Period
+        });
     }
 
     /// <summary>

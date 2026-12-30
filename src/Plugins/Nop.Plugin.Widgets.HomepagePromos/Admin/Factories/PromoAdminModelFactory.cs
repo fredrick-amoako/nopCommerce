@@ -99,7 +99,7 @@ public class PromoAdminModelFactory
     #region Configuration
 
     public ConfigurationModel PrepareConfigurationModel(HomepagePromosSettings settings) =>
-        new() { HideDefaultSlider = settings.HideDefaultSlider };
+        new() { HideDefaultSlider = settings.HideDefaultSlider, ShowDealsFirst = settings.ShowDealsFirst };
 
     #endregion
 

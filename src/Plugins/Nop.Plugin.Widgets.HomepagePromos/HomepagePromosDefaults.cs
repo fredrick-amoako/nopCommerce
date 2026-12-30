@@ -29,6 +29,16 @@ public static class HomepagePromosDefaults
     public static string MenuSystemName => "Homepage promotions";
 
     /// <summary>
+    /// Gets the schedule task that puts deals first, so dated discounts move up when they start and back when they end
+    /// </summary>
+    public static class DealOrderingTask
+    {
+        public static string Name => "Put deals first (Homepage promotions)";
+        public static string Type => "Nop.Plugin.Widgets.HomepagePromos.Services.DealOrderingTask";
+        public static int Period => 3600;
+    }
+
+    /// <summary>
     /// Gets the home page widget zones a section can be placed in, in page order
     /// </summary>
     public static IReadOnlyList<string> WidgetZones { get; } =

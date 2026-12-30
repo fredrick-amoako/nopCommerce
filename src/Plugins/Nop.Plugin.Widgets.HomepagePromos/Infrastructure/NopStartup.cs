@@ -19,6 +19,7 @@ public class NopStartup : INopStartup
         services.AddScoped<Admin.Factories.PromoAdminModelFactory>();
         services.AddScoped<Public.Factories.PromoModelFactory>();
         services.AddScoped<FlashDealService>();
+        services.AddScoped<DealOrderingService>();
         services.AddScoped<Public.Factories.FlashDealModelFactory>();
     }
 

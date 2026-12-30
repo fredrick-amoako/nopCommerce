@@ -13,6 +13,9 @@ public record ConfigurationModel : BaseNopModel
 {
     [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider")]
     public bool HideDefaultSlider { get; set; }
+
+    [NopResourceDisplayName("Plugins.Widgets.HomepagePromos.Configuration.ShowDealsFirst")]
+    public bool ShowDealsFirst { get; set; }
 }
 
 /// <summary>
