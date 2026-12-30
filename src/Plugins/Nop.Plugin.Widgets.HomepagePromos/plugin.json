@@ -2,7 +2,7 @@
   "Group": "Widgets",
   "FriendlyName": "Homepage promotions",
   "SystemName": "Widgets.HomepagePromos",
-  "Version": "1.04",
+  "Version": "1.05",
   "SupportedVersions": [ "5.00" ],
   "Author": "AtlasCommerce",
   "DisplayOrder": 1,

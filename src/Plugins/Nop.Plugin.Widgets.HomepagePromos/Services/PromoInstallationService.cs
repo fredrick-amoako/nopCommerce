@@ -114,7 +114,7 @@ public class PromoInstallationService
     /// </summary>
     public async Task InstallRequiredDataAsync()
     {
-        await _settingService.SaveSettingAsync(new HomepagePromosSettings { HideDefaultSlider = true });
+        await _settingService.SaveSettingAsync(new HomepagePromosSettings { HideDefaultSlider = true, ShowDealsFirst = true });
         await InstallLocalesAsync();
     }
 
@@ -226,6 +226,8 @@ public class PromoInstallationService
             ["Plugins.Widgets.HomepagePromos.History.Republished"] = "Version {0} is live again (saved as version {1}).",
             ["Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider"] = "Hide the stock image slider",
             ["Plugins.Widgets.HomepagePromos.Configuration.HideDefaultSlider.Hint"] = "Hide the stock home page image slider while a main banner or hero carousel is showing, so the page doesn't have two banners at the top. With neither published, the stock slider shows as usual.",
+            ["Plugins.Widgets.HomepagePromos.Configuration.ShowDealsFirst"] = "Show deals first",
+            ["Plugins.Widgets.HomepagePromos.Configuration.ShowDealsFirst.Hint"] = "Put products with a crossed-out old price, or an active discount that needs no coupon, first in the home page products block and in every category. The rest keep their order after the deals. Updates when a product or discount is saved, and every hour for dated discounts.",
             ["Plugins.Widgets.HomepagePromos.Configuration.ManageLink"] = "Manage promotions",
             ["Plugins.Widgets.HomepagePromos.PreviewRibbon"] = "Draft preview. Customers see the published version.",
             ["Plugins.Widgets.HomepagePromos.ViewAll"] = "View all",

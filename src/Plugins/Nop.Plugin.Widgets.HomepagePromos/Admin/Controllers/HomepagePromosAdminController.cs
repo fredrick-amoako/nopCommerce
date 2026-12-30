@@ -29,6 +29,7 @@ public class HomepagePromosAdminController : BasePluginController
 
     private const string VIEWS = "~/Plugins/Widgets.HomepagePromos/Admin/Views/";
 
+    private readonly DealOrderingService _dealOrderingService;
     private readonly IDateTimeHelper _dateTimeHelper;
     private readonly ILocalizationService _localizationService;
     private readonly INotificationService _notificationService;
@@ -44,7 +45,8 @@ public class HomepagePromosAdminController : BasePluginController
 
     #region Ctor
 
-    public HomepagePromosAdminController(IDateTimeHelper dateTimeHelper,
+    public HomepagePromosAdminController(DealOrderingService dealOrderingService,
+        IDateTimeHelper dateTimeHelper,
         ILocalizationService localizationService,
         INotificationService notificationService,
         ISettingService settingService,
@@ -55,6 +57,7 @@ public class HomepagePromosAdminController : BasePluginController
         PromoPublishingService publishingService,
         PromoService promoService)
     {
+        _dealOrderingService = dealOrderingService;
         _dateTimeHelper = dateTimeHelper;
         _localizationService = localizationService;
         _notificationService = notificationService;
@@ -138,7 +141,10 @@ public class HomepagePromosAdminController : BasePluginController
     {
         var settings = await _settingService.LoadSettingAsync<HomepagePromosSettings>();
         settings.HideDefaultSlider = model.HideDefaultSlider;
+        settings.ShowDealsFirst = model.ShowDealsFirst;
         await _settingService.SaveSettingAsync(settings);
+        if (settings.ShowDealsFirst)
+            await _dealOrderingService.ReorderAsync();
 
         _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Plugins.Saved"));
         return await Configure();
