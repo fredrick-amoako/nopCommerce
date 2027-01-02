@@ -1,0 +1,59 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+
+@{
+    Layout = "_ColumnsOne";
+
+    var store = await storeContext.GetCurrentStoreAsync();
+    var homepageTitle = await localizationService.GetLocalizedAsync(store, s => s.HomepageTitle);
+
+    //title
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(store, s => s.HomepageDescription);
+
+    //meta
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    //link preview (WhatsApp, Facebook, X) – the homepage banner as a 1200x630 image
+    var storeUrl = (store.Url ?? string.Empty).TrimEnd('/');
+    var previewTitle = !string.IsNullOrEmpty(homepageTitle) ? homepageTitle : store.Name;
+    var previewImage = storeUrl + "/Themes/AtlasCommerce/Content/images/og-home.jpg";
+    NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"website\" />");
+    NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(store.Name) + "\" />");
+    NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(previewTitle) + "\" />");
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(homepageDescription) + "\" />");
+    }
+    NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + storeUrl + "/\" />");
+    NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + previewImage + "\" />");
+    NopHtml.AddHeadCustomParts("<meta property=\"og:image:width\" content=\"1200\" />");
+    NopHtml.AddHeadCustomParts("<meta property=\"og:image:height\" content=\"630\" />");
+    NopHtml.AddHeadCustomParts("<meta name=\"twitter:card\" content=\"summary_large_image\" />");
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-home-page");
+}
+<div class="page home-page">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
+        @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "HomepageText" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+        @await Component.InvokeAsync(typeof(FilterLevelValueSearchViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+        @await Component.InvokeAsync(typeof(HomepageBestSellersViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>
