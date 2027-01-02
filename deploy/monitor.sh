@@ -1,7 +1,9 @@
 #!/bin/bash
 # =============================================================================
 # nopCommerce Container Health Monitor
-# Multi-layer monitoring: Docker health, system resources, webhook alerts
+# Multi-layer monitoring: Docker health, system resources, email queue,
+# webhook alerts. Run by cron every 5 minutes.
+# Set MONITOR_DRY_RUN=1 to report what it would do without restarting anything.
 # =============================================================================
 set -euo pipefail
 
@@ -16,14 +18,16 @@ readonly STATE_FILE="${STATE_DIR}/last_alert_state"
 if [[ -f "${PROJECT_DIR}/.env" ]]; then
     # We use grep/sed to read WEBHOOK_URL instead of sourcing .env 
     # to avoid potential shell parsing issues with passwords/special chars
-    WEBHOOK_URL=$(grep '^WEBHOOK_URL=' "${PROJECT_DIR}/.env" | cut -d '=' -f2- | tr -d '"' | tr -d "'")
+    # "|| true": with no WEBHOOK_URL line, grep exits 1 and pipefail would end the script here
+    WEBHOOK_URL=$(grep '^WEBHOOK_URL=' "${PROJECT_DIR}/.env" | cut -d '=' -f2- | tr -d '"' | tr -d "'" || true)
 fi
 readonly WEBHOOK_URL="${WEBHOOK_URL:-}"
+readonly DRY_RUN="${MONITOR_DRY_RUN:-0}"
 
 # Ensure log and state directories exist
 sudo touch "$LOG_FILE"
 sudo chown ubuntu:ubuntu "$LOG_FILE"
-mkdir -p "$STATE_DIR"
+[[ -d "$STATE_DIR" ]] || { sudo mkdir -p "$STATE_DIR" && sudo chown ubuntu:ubuntu "$STATE_DIR"; }
 
 # =============================================================================
 # Logging Functions
@@ -201,6 +205,48 @@ check_application_response() {
     fi
 }
 
+check_email_queue() {
+    # nopCommerce sends queued emails from a 60-second scheduled task. If that task's timer stops,
+    # emails (order confirmations, account verification) pile up unsent with no error logged.
+    # An app restart rebuilds the scheduler, so restart when emails are stuck AND the task has stopped.
+    local psql=(docker exec nopcommerce_db psql -U "${POSTGRES_USER:-nopcommerce}" -d nopcommerce -At -c)
+
+    local stuck
+    stuck=$("${psql[@]}" "select count(*) from \"QueuedEmail\"
+        where \"SentOnUtc\" is null and \"SentTries\" < 3
+          and \"CreatedOnUtc\" < now() at time zone 'utc' - interval '10 minutes'
+          and (\"DontSendBeforeDateUtc\" is null or \"DontSendBeforeDateUtc\" < now() at time zone 'utc')" 2>/dev/null) || {
+        log_error "Email queue check: could not query the database"
+        return 0
+    }
+
+    local task_idle_min
+    task_idle_min=$("${psql[@]}" "select coalesce(floor(extract(epoch from (now() at time zone 'utc' - \"LastStartUtc\")) / 60), 9999)
+        from \"ScheduleTask\" where \"Type\" like 'Nop.Services.Messages.QueuedMessagesSendTask%' and \"Enabled\"" 2>/dev/null) || task_idle_min=""
+
+    [[ "${stuck:-0}" -gt 0 && "${task_idle_min:-0}" -ge 10 ]] || return 0
+
+    local message="${stuck} email(s) stuck in the queue; the 'Send emails' task last ran ${task_idle_min} min ago."
+
+    # restart at most once an hour, so a different fault can't cause a restart loop
+    if ! can_send_alert "email_queue_restart" 60; then
+        send_alert "email_queue" "${message} Already restarted the app within the last hour; needs a look." "critical"
+        return 0
+    fi
+
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log "DRY RUN: would restart nopcommerce_app. ${message}"
+        return 0
+    fi
+
+    record_alert "email_queue_restart"
+    if docker restart nopcommerce_app > /dev/null; then
+        send_alert "email_queue" "${message} Restarted the app to restore email sending." "warning"
+    else
+        send_alert "email_queue" "${message} App restart FAILED." "critical"
+    fi
+}
+
 # =============================================================================
 # Main Execution
 # =============================================================================
@@ -214,6 +260,7 @@ main() {
     check_disk_space
     check_memory
     check_application_response
+    check_email_queue
 
     if [[ $exit_code -eq 0 ]]; then
         log "=== Health check completed - all systems normal ==="
